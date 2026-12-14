@@ -1,0 +1,302 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:homecleanhome/features/routine/schedule.dart';
+
+DateTime d(int y, int m, int day) => DateTime(y, m, day);
+
+void main() {
+  final start = d(2026, 1, 1);
+
+  group('calculateNextDue', () {
+    test('기록 없음: 시작일', () {
+      final r = calculateNextDue(
+        ruleType: RuleType.everyNDays,
+        ruleInterval: 7,
+        startDate: start,
+      );
+      expect(r, start);
+    });
+
+    test('기록 없음: 매주 N요일도 시작일 그대로', () {
+      final r = calculateNextDue(
+        ruleType: RuleType.weekly,
+        ruleWeekdays: [DateTime.friday],
+        startDate: start, // 2026-01-01은 목요일
+      );
+      expect(r, start);
+    });
+
+    test('매일: 완료일 + 1일', () {
+      final r = calculateNextDue(
+        ruleType: RuleType.daily,
+        startDate: start,
+        lastDoneDate: d(2026, 1, 10),
+      );
+      expect(r, d(2026, 1, 11));
+    });
+
+    test('N일마다: 제때 완료', () {
+      final r = calculateNextDue(
+        ruleType: RuleType.everyNDays,
+        ruleInterval: 7,
+        startDate: start,
+        lastDoneDate: d(2026, 1, 8),
+      );
+      expect(r, d(2026, 1, 15));
+    });
+
+    test('N일마다: 늦게 완료하면 그만큼 밀림', () {
+      final r = calculateNextDue(
+        ruleType: RuleType.everyNDays,
+        ruleInterval: 7,
+        startDate: start,
+        lastDoneDate: d(2026, 1, 12), // 예정 1/8, 4일 늦음
+      );
+      expect(r, d(2026, 1, 19));
+    });
+
+    test('지난 날짜로 완료하면 그 날짜 기준 (시간이 섞여도 날짜만 본다)', () {
+      final r = calculateNextDue(
+        ruleType: RuleType.everyNDays,
+        ruleInterval: 3,
+        startDate: start,
+        lastDoneDate: DateTime(2026, 2, 1, 23, 59), // 어제 한 일을 오늘 기록
+      );
+      expect(r, d(2026, 2, 4));
+    });
+
+    test('고정 일정: 늦게 완료해도 원래 간격 유지', () {
+      final r = calculateNextDue(
+        ruleType: RuleType.everyNDays,
+        ruleInterval: 7,
+        startDate: start, // 1/1, 1/8, 1/15 ...
+        fixedSchedule: true,
+        lastDoneDate: d(2026, 1, 12),
+      );
+      expect(r, d(2026, 1, 15));
+    });
+
+    test('고정 일정: 완료일이 예정일과 같으면 다음 간격 날짜', () {
+      final r = calculateNextDue(
+        ruleType: RuleType.everyNDays,
+        ruleInterval: 7,
+        startDate: start,
+        fixedSchedule: true,
+        lastDoneDate: d(2026, 1, 8),
+      );
+      expect(r, d(2026, 1, 15));
+    });
+
+    test('고정 일정: 시작일보다 이른 완료는 시작일', () {
+      final r = calculateNextDue(
+        ruleType: RuleType.everyNDays,
+        ruleInterval: 7,
+        startDate: start,
+        fixedSchedule: true,
+        lastDoneDate: d(2025, 12, 25),
+      );
+      expect(r, start);
+    });
+
+    test('고정 일정: N주마다도 원래 간격 유지', () {
+      final r = calculateNextDue(
+        ruleType: RuleType.everyNWeeks,
+        ruleInterval: 2,
+        startDate: start, // 1/1, 1/15, 1/29
+        fixedSchedule: true,
+        lastDoneDate: d(2026, 1, 20),
+      );
+      expect(r, d(2026, 1, 29));
+    });
+
+    test('고정 일정: N개월마다는 시작일 기준으로 말일 보정 (1/31 -> 2/28 -> 3/31)', () {
+      final s = d(2026, 1, 31);
+      final r = calculateNextDue(
+        ruleType: RuleType.everyNMonths,
+        ruleInterval: 1,
+        startDate: s,
+        fixedSchedule: true,
+        lastDoneDate: d(2026, 2, 28),
+      );
+      expect(r, d(2026, 3, 31));
+    });
+
+    test('N주마다: 완료일 + 14일', () {
+      final r = calculateNextDue(
+        ruleType: RuleType.everyNWeeks,
+        ruleInterval: 2,
+        startDate: start,
+        lastDoneDate: d(2026, 1, 5),
+      );
+      expect(r, d(2026, 1, 19));
+    });
+
+    test('매주 N요일: 같은 요일에 완료하면 다음 지정 요일', () {
+      // 2026-01-05 월요일, 월·목 지정 -> 목요일
+      final r = calculateNextDue(
+        ruleType: RuleType.weekly,
+        ruleWeekdays: [DateTime.monday, DateTime.thursday],
+        startDate: start,
+        lastDoneDate: d(2026, 1, 5),
+      );
+      expect(r, d(2026, 1, 8));
+    });
+
+    test('매주 N요일: 같은 요일 하나만 지정하면 다음 주 같은 요일', () {
+      final r = calculateNextDue(
+        ruleType: RuleType.weekly,
+        ruleWeekdays: [DateTime.monday],
+        startDate: start,
+        lastDoneDate: d(2026, 1, 5),
+      );
+      expect(r, d(2026, 1, 12));
+    });
+
+    test('매주 N요일: 다른 요일에 완료하면 다음 날부터 가장 가까운 지정 요일', () {
+      // 2026-01-07 수요일 -> 월·목 중 목요일
+      final r = calculateNextDue(
+        ruleType: RuleType.weekly,
+        ruleWeekdays: [DateTime.monday, DateTime.thursday],
+        startDate: start,
+        lastDoneDate: d(2026, 1, 7),
+      );
+      expect(r, d(2026, 1, 8));
+    });
+
+    test('매주 N요일: 주를 넘겨 다음 지정 요일 (금요일 완료 -> 월요일)', () {
+      final r = calculateNextDue(
+        ruleType: RuleType.weekly,
+        ruleWeekdays: [DateTime.monday, DateTime.thursday],
+        startDate: start,
+        lastDoneDate: d(2026, 1, 9),
+      );
+      expect(r, d(2026, 1, 12));
+    });
+
+    test('매주: 요일을 안 정하면 시작일의 요일', () {
+      final r = calculateNextDue(
+        ruleType: RuleType.weekly,
+        startDate: start, // 목요일
+        lastDoneDate: d(2026, 1, 8),
+      );
+      expect(r, d(2026, 1, 15));
+    });
+
+    test('N개월마다: 1월 31일 + 1개월은 2월 28일', () {
+      final r = calculateNextDue(
+        ruleType: RuleType.everyNMonths,
+        ruleInterval: 1,
+        startDate: start,
+        lastDoneDate: d(2026, 1, 31),
+      );
+      expect(r, d(2026, 2, 28));
+    });
+
+    test('N개월마다: 윤년이면 2월 29일', () {
+      final r = calculateNextDue(
+        ruleType: RuleType.everyNMonths,
+        ruleInterval: 1,
+        startDate: start,
+        lastDoneDate: d(2028, 1, 31),
+      );
+      expect(r, d(2028, 2, 29));
+    });
+
+    test('N개월마다: 연도를 넘김 (11/30 + 3개월)', () {
+      final r = calculateNextDue(
+        ruleType: RuleType.everyNMonths,
+        ruleInterval: 3,
+        startDate: start,
+        lastDoneDate: d(2026, 11, 30),
+      );
+      expect(r, d(2027, 2, 28));
+    });
+
+    test('연말 넘김: 12/20 + 2주', () {
+      final r = calculateNextDue(
+        ruleType: RuleType.everyNWeeks,
+        ruleInterval: 2,
+        startDate: start,
+        lastDoneDate: d(2026, 12, 20),
+      );
+      expect(r, d(2027, 1, 3));
+    });
+
+    test('일광절약시간(DST) 구간을 지나도 날짜가 어긋나지 않음', () {
+      final r = calculateNextDue(
+        ruleType: RuleType.everyNDays,
+        ruleInterval: 3,
+        startDate: start,
+        lastDoneDate: d(2026, 3, 7), // 미국 DST 시작 3/8
+      );
+      expect(r, d(2026, 3, 10));
+    });
+  });
+
+  group('미루기 · 건너뛰기', () {
+    test('미루기: 이번 회차만 +1일', () {
+      expect(postponeDue(d(2026, 1, 31)), d(2026, 2, 1));
+    });
+
+    test('미루기: 다음 회차는 영향 없음 (미룬 뒤 완료해도 완료일 기준으로 계산)', () {
+      // 예정 1/8 -> 미뤄서 1/9, 1/8에 실제로 완료하면 다음은 1/15
+      expect(postponeDue(d(2026, 1, 8)), d(2026, 1, 9));
+      final next = calculateNextDue(
+        ruleType: RuleType.everyNDays,
+        ruleInterval: 7,
+        startDate: start,
+        lastDoneDate: d(2026, 1, 8),
+      );
+      expect(next, d(2026, 1, 15));
+    });
+
+    test('건너뛰기: 예정일에 한 것으로 보고 다음 회차로', () {
+      final r = calculateNextDueAfterSkip(
+        ruleType: RuleType.everyNDays,
+        ruleInterval: 7,
+        startDate: start,
+        dueDate: d(2026, 1, 8),
+      );
+      expect(r, d(2026, 1, 15));
+    });
+
+    test('건너뛰기: 고정 일정이면 원래 간격 날짜', () {
+      final r = calculateNextDueAfterSkip(
+        ruleType: RuleType.everyNDays,
+        ruleInterval: 7,
+        startDate: start,
+        fixedSchedule: true,
+        dueDate: d(2026, 1, 8),
+      );
+      expect(r, d(2026, 1, 15));
+    });
+
+    test('건너뛰기: 매주 N요일은 다음 지정 요일', () {
+      final r = calculateNextDueAfterSkip(
+        ruleType: RuleType.weekly,
+        ruleWeekdays: [DateTime.monday, DateTime.thursday],
+        startDate: start,
+        dueDate: d(2026, 1, 8), // 목
+      );
+      expect(r, d(2026, 1, 12));
+    });
+  });
+
+  group('overdueDays', () {
+    test('예정일이 지났으면 지난 일수', () {
+      expect(overdueDays(d(2026, 1, 10), d(2026, 1, 13)), 3);
+    });
+
+    test('오늘이 예정일이거나 아직 안 지났으면 0', () {
+      expect(overdueDays(d(2026, 1, 10), d(2026, 1, 10)), 0);
+      expect(overdueDays(d(2026, 1, 10), d(2026, 1, 9)), 0);
+    });
+
+    test('월·연도를 넘겨도 일수가 맞고, 시각이 섞여도 날짜만 비교', () {
+      expect(overdueDays(d(2026, 12, 30), DateTime(2027, 1, 2, 23, 0)), 3);
+    });
+  });
+
+  test('dateOnly: 시·분을 0으로', () {
+    expect(dateOnly(DateTime(2026, 5, 6, 13, 45)), d(2026, 5, 6));
+  });
+}
