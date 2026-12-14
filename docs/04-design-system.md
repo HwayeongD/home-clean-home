@@ -77,6 +77,8 @@
 | `StoreButtons` | 쿠팡 · 네이버 · 오늘의집 3열, 높이 40, 모서리 12, `outline` 테두리. **위**에 제휴 고지 문구(확정 표현, 02-features 참고) |
 | `Fab` | 56 원형 `primary`, + 아이콘. 커뮤니티는 "글쓰기" 확장형 |
 | `SearchField` | 44 높이 알약형 `surfaceMuted` |
+| `showDateWheelSheet` / `showTimeWheelSheet` | 바텀시트 + Cupertino 휠 + 상단 "완료". 날짜는 최소·최대 지정, 시간은 10분 단위. 완료 없이 닫으면 값 유지 |
+| `showOptionSheet` | 바텀시트 목록에서 하나 고름. 현재 선택은 `primary` 글자 + 체크 |
 | `AppStepper` | 32 원형 −/+ 버튼과 가운데 값 ("2주마다") |
 
 ## Flutter 구현 가이드

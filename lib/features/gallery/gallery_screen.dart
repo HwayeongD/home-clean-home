@@ -9,6 +9,7 @@ import 'package:homecleanhome/widgets/app_tab_bar.dart';
 import 'package:homecleanhome/widgets/check_circle.dart';
 import 'package:homecleanhome/widgets/dday_badge.dart';
 import 'package:homecleanhome/widgets/fab.dart';
+import 'package:homecleanhome/widgets/option_sheet.dart';
 import 'package:homecleanhome/widgets/outline_pill_button.dart';
 import 'package:homecleanhome/widgets/primary_button.dart';
 import 'package:homecleanhome/widgets/progress_summary.dart';
@@ -19,6 +20,7 @@ import 'package:homecleanhome/widgets/section_header.dart';
 import 'package:homecleanhome/widgets/segmented_control.dart';
 import 'package:homecleanhome/widgets/setting_row.dart';
 import 'package:homecleanhome/widgets/store_buttons.dart';
+import 'package:homecleanhome/widgets/wheel_sheet.dart';
 
 const _tabs = [
   AppTabItem(label: '홈', icon: Icons.home_outlined),
@@ -41,6 +43,35 @@ class _GalleryScreenState extends State<GalleryScreen> {
   var _chip = 0;
   var _segment = 0;
   var _weeks = 2;
+  var _date = DateTime.now();
+  var _time = const TimeOfDay(hour: 9, minute: 0);
+  String? _space;
+
+  Future<void> _pickDate() async {
+    final today = DateUtils.dateOnly(DateTime.now());
+    final picked = await showDateWheelSheet(
+      context,
+      initial: _date,
+      min: today,
+      max: DateTime(today.year + 1, today.month, today.day),
+    );
+    if (picked != null && mounted) setState(() => _date = picked);
+  }
+
+  Future<void> _pickTime() async {
+    final picked = await showTimeWheelSheet(context, initial: _time);
+    if (picked != null && mounted) setState(() => _time = picked);
+  }
+
+  Future<void> _pickSpace() async {
+    final picked = await showOptionSheet(
+      context,
+      title: '공간',
+      options: const ['거실', '주방', '욕실', '침실'],
+      selected: _space,
+    );
+    if (picked != null && mounted) setState(() => _space = picked);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -142,7 +173,21 @@ class _GalleryScreenState extends State<GalleryScreen> {
           ),
           const _Band(),
           const SectionHeader('설정 행'),
-          const SettingRow(label: '알림 시간', value: '오전 9:00', onTap: _noop),
+          SettingRow(
+            label: '시작일',
+            value: '${_date.month}월 ${_date.day}일',
+            onTap: _pickDate,
+          ),
+          SettingRow(
+            label: '알림 시간',
+            value: MaterialLocalizations.of(context).formatTimeOfDay(_time),
+            onTap: _pickTime,
+          ),
+          SettingRow(
+            label: '공간',
+            value: _space ?? '선택해 주세요',
+            onTap: _pickSpace,
+          ),
           const SettingRow(label: '방해금지', onTap: _noop),
           const _Band(),
           const SectionHeader('버튼'),

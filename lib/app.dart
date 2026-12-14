@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:homecleanhome/router.dart';
@@ -12,6 +13,9 @@ class App extends ConsumerWidget {
     return MaterialApp.router(
       title: 'HOME CLEAN HOME',
       theme: AppTheme.light,
+      // 한국어 전용 앱: 기기 언어와 상관없이 "12월", "오전"으로 보인다.
+      supportedLocales: const [Locale('ko')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       routerConfig: ref.watch(routerProvider),
     );
   }
