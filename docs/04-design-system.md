@@ -62,7 +62,7 @@
 
 | 컴포넌트 | 설명 |
 |---|---|
-| `ScreenScaffold` | 위 영역(헤더 슬롯) + 흰 시트(본문 슬롯) + 하단 탭바. 모든 탭 화면의 뼈대 |
+| `ScreenScaffold` | 위 영역(헤더 슬롯) + 흰 시트(본문 슬롯) + 하단 탭바. 모든 탭 화면의 뼈대. 화면이 낮으면(높이 480 미만, 글자가 크면 최대 1.5배까지 기준도 커짐: 가로·분할 화면) 위 영역도 함께 스크롤. 방향은 고정하지 않는다(폴더블) |
 | `AppTabBar` | 홈 · 루틴 · 꿀템 · 커뮤니티 · 마이. 활성은 `primary` + 굵게, 비활성은 `textSecondary`. 선 아이콘(stroke 2) |
 | `AppFilterChip` | 선택 시 `textPrimary` 배경 + 흰 글자, 미선택 `surfaceMuted`. 가로 스크롤 |
 | `SegmentedControl` | `surfaceMuted` 트랙 안에 흰 알약. 선택 글자 `primary` 굵게 |

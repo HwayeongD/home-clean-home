@@ -20,46 +20,59 @@ class ScreenScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final top = Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.screenPadding,
+        AppSpacing.lg,
+        AppSpacing.screenPadding,
+        AppSpacing.lg,
+      ),
+      // 큰 글자에서 위 영역이 화면을 다 차지하지 않게 200%까지만 따라간다.
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 2,
+        child: header,
+      ),
+    );
+    final sheet = DecoratedBox(
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        border: Border(top: BorderSide(color: AppColors.border)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppSpacing.radiusSheet),
+        ),
+      ),
+      child: ClipRRect(
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(AppSpacing.radiusSheet),
+        ),
+        child: body,
+      ),
+    );
+    // 글자가 크면 더 일찍 "낮은 화면"으로 본다.
+    final textScale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.5);
+
     return Scaffold(
       backgroundColor: AppColors.bg,
       floatingActionButton: fab,
       bottomNavigationBar: bottomBar,
       body: SafeArea(
         bottom: bottomBar == null,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.screenPadding,
-                AppSpacing.lg,
-                AppSpacing.screenPadding,
-                AppSpacing.lg,
-              ),
-              // 위 영역은 스크롤되지 않아서, 글자 확대를 200%까지만 따라가게 해 목록 자리를 남긴다.
-              child: MediaQuery.withClampedTextScaling(
-                maxScaleFactor: 2,
-                child: header,
-              ),
-            ),
-            Expanded(
-              child: DecoratedBox(
-                decoration: const BoxDecoration(
-                  color: AppColors.surface,
-                  border: Border(top: BorderSide(color: AppColors.border)),
-                  borderRadius: BorderRadius.vertical(
-                    top: Radius.circular(AppSpacing.radiusSheet),
-                  ),
-                ),
-                child: ClipRRect(
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(AppSpacing.radiusSheet),
-                  ),
-                  child: body,
-                ),
-              ),
-            ),
-          ],
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            if (constraints.maxHeight <
+                AppSpacing.shortScreenHeight * textScale) {
+              // 가로·분할 화면: 위 영역이 목록과 함께 올라간다.
+              return NestedScrollView(
+                headerSliverBuilder:
+                    (context, _) => [SliverToBoxAdapter(child: top)],
+                body: sheet,
+              );
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [top, Expanded(child: sheet)],
+            );
+          },
         ),
       ),
     );

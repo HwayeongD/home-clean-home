@@ -213,4 +213,31 @@ void main() {
     // 고정 높이면 글자 상자까지 눌려서, 칩이 실제로 커졌는지를 본다.
     expect(chip.height, greaterThan(AppSpacing.chipHeight));
   });
+
+  for (final scale in [1.0, 1.3, 2.0]) {
+    testWidgets('가로 화면(글자 $scale배): 위 영역이 스크롤돼 올라가고 목록을 볼 수 있다', (
+      tester,
+    ) async {
+      await pumpHome(tester, size: const Size(800, 360), textScale: scale);
+      expect(tester.takeException(), isNull);
+
+      await tester.drag(find.byType(NestedScrollView), const Offset(0, -250));
+      await tester.pumpAndSettle();
+      await tester.drag(find.byType(ListView), const Offset(0, -100));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('12월 14일 월요일').hitTestable(), findsNothing);
+      expect(find.byType(CheckCircle).hitTestable(), findsWidgets);
+    });
+  }
+
+  testWidgets('세로 화면에서는 목록을 올려도 위 영역이 그대로다', (tester) async {
+    await pumpHome(tester, size: const Size(390, 700));
+
+    await tester.drag(find.byType(ListView), const Offset(0, -300));
+    await tester.pumpAndSettle();
+
+    expect(find.text('12월 14일 월요일').hitTestable(), findsOneWidget);
+  });
 }
