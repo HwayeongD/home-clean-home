@@ -91,6 +91,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
             state: CheckState.done,
           ),
           const RoutineRow(
+            key: ValueKey('swipe'),
             title: '스와이프 (좌우로 밀어보세요)',
             meta: '건너뛰기 · 내일로 미루기',
             onSkip: _noop,

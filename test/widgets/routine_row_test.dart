@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:homecleanhome/theme/app_theme.dart';
+import 'package:homecleanhome/theme/app_colors.dart';
+import 'package:homecleanhome/widgets/primary_button.dart';
 import 'package:homecleanhome/widgets/progress_summary.dart';
 import 'package:homecleanhome/widgets/routine_row.dart';
 
@@ -15,6 +17,7 @@ void main() {
     await tester.pumpWidget(
       _wrap(
         RoutineRow(
+          key: const ValueKey('bath'),
           title: '욕실 청소',
           onSkip: () => skipped++,
           onPostpone: () => postponed++,
@@ -63,5 +66,59 @@ void main() {
       find.byType(LinearProgressIndicator),
     );
     expect(bar.value, 0.4);
+  });
+
+  testWidgets('RoutineRow: 스와이프를 쓰는데 key가 없으면 assert로 알려준다', (tester) async {
+    await tester.pumpWidget(_wrap(RoutineRow(title: '청소', onSkip: () {})));
+    expect(tester.takeException(), isAssertionError);
+  });
+
+  Color? buttonColor(WidgetTester tester) {
+    final box = tester.widget<Container>(
+      find.descendant(
+        of: find.byType(PrimaryButton),
+        matching: find.byType(Container),
+      ),
+    );
+    return (box.decoration as BoxDecoration).color;
+  }
+
+  testWidgets('PrimaryButton: 누르면 primaryPressed, 떼면 primary로 돌아온다', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(PrimaryButton(label: '저장', onPressed: () {})),
+    );
+    expect(buttonColor(tester), AppColors.primary);
+
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.text('저장')),
+    );
+    await tester.pump();
+    expect(buttonColor(tester), AppColors.primaryPressed);
+
+    await gesture.up();
+    await tester.pump();
+    expect(buttonColor(tester), AppColors.primary);
+  });
+
+  testWidgets('PrimaryButton: 누른 채 밖으로 끌면 취소되고, 비활성은 색이 안 변한다', (tester) async {
+    await tester.pumpWidget(
+      _wrap(PrimaryButton(label: '저장', onPressed: () {})),
+    );
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.text('저장')),
+    );
+    await tester.pump();
+    await gesture.moveBy(const Offset(0, 300));
+    await gesture.up();
+    await tester.pump();
+    expect(buttonColor(tester), AppColors.primary);
+
+    await tester.pumpWidget(_wrap(const PrimaryButton(label: '저장')));
+    final g2 = await tester.startGesture(tester.getCenter(find.text('저장')));
+    await tester.pump();
+    expect(buttonColor(tester), AppColors.outline);
+    await g2.up();
   });
 }

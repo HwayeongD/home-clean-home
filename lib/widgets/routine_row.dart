@@ -33,6 +33,11 @@ class RoutineRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 같은 제목이 있어도 구분되도록, 스와이프 행은 RoutineRow(key: ValueKey(routine.id))로 쓴다.
+    assert(
+      (onPostpone == null && onSkip == null) || key != null,
+      'RoutineRow with onSkip/onPostpone needs a key',
+    );
     final done = state == CheckState.done;
     final row = GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -92,8 +97,8 @@ class RoutineRow extends StatelessWidget {
     if (onPostpone == null && onSkip == null) return row;
 
     return Dismissible(
-      // 목록에서 쓸 때는 RoutineRow(key: ValueKey(routine.id))처럼 id 키를 준다.
-      key: key ?? ValueKey(title),
+      // 위 assert가 개발 중에 잡는다. 릴리스에서 키가 없어도 죽지 않게 하는 안전망.
+      key: key ?? UniqueKey(),
       direction:
           onPostpone != null && onSkip != null
               ? DismissDirection.horizontal
