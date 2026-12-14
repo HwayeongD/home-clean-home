@@ -316,11 +316,63 @@ void main() {
       );
       expect(r, start);
     });
+
+    test('고정 일정: 예정일보다 일찍 끝내면 그 회차는 끝낸 것', () {
+      DateTime next(RuleType type, DateTime done, DateTime due) =>
+          calculateNextDue(
+            ruleType: type,
+            ruleInterval: type == RuleType.everyNDays ? 7 : 1,
+            ruleWeekdays: [DateTime.thursday],
+            startDate: start,
+            lastDoneDate: done,
+            fixedSchedule: true,
+            dueDate: due,
+          );
+      // 시작 1/1(목), 예정 1/8을 1/7에 완료 → 1/15
+      expect(
+        next(RuleType.everyNDays, d(2026, 1, 7), d(2026, 1, 8)),
+        d(2026, 1, 15),
+      );
+      expect(
+        next(RuleType.weekly, d(2026, 1, 7), d(2026, 1, 8)),
+        d(2026, 1, 15),
+      );
+      // 예정 2/1을 1/31에 완료 → 3/1
+      expect(
+        next(RuleType.everyNMonths, d(2026, 1, 31), d(2026, 2, 1)),
+        d(2026, 3, 1),
+      );
+      // 늦게 완료하면 완료일 기준(지난 회차를 다시 띄우지 않음)
+      expect(
+        next(RuleType.everyNDays, d(2026, 1, 20), d(2026, 1, 8)),
+        d(2026, 1, 22),
+      );
+    });
+
+    test('완료 기준: 일찍 끝내면 예정일과 상관없이 완료일부터 센다', () {
+      final r = calculateNextDue(
+        ruleType: RuleType.everyNDays,
+        ruleInterval: 7,
+        startDate: start,
+        lastDoneDate: d(2026, 1, 7),
+        dueDate: d(2026, 1, 8),
+      );
+      expect(r, d(2026, 1, 14));
+    });
   });
 
   group('미루기 · 건너뛰기', () {
     test('미루기: 이번 회차만 +1일', () {
-      expect(postponeDue(d(2026, 1, 31)), d(2026, 2, 1));
+      // 당일에 미루면 다음 날
+      expect(postponeDue(d(2026, 1, 31), d(2026, 1, 31)), d(2026, 2, 1));
+    });
+
+    test('미루기: 밀린 일은 원래 예정일이 아니라 내일로', () {
+      expect(postponeDue(d(2026, 1, 1), d(2026, 1, 10)), d(2026, 1, 11));
+    });
+
+    test('미루기: 아직 안 된 일은 예정일 다음 날', () {
+      expect(postponeDue(d(2026, 1, 20), d(2026, 1, 10)), d(2026, 1, 21));
     });
 
     test('미루기: 다음 회차는 영향 없음 - 고정 일정이면 미룬 날 완료해도 원래 간격', () {
@@ -333,7 +385,7 @@ void main() {
         fixedSchedule: true,
       );
       expect(due, d(2026, 1, 8));
-      final postponed = postponeDue(due);
+      final postponed = postponeDue(due, due);
       expect(postponed, d(2026, 1, 9));
       final next = calculateNextDue(
         ruleType: RuleType.everyNDays,
@@ -350,7 +402,7 @@ void main() {
         ruleType: RuleType.everyNDays,
         ruleInterval: 7,
         startDate: start,
-        lastDoneDate: postponeDue(d(2026, 1, 8)), // 1/9 완료
+        lastDoneDate: postponeDue(d(2026, 1, 8), d(2026, 1, 8)), // 1/9 완료
       );
       expect(next, d(2026, 1, 16));
     });

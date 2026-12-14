@@ -25,6 +25,7 @@ int _daysBetween(DateTime a, DateTime b) =>
 
 /// 다음 예정일. [lastDoneDate]가 없으면 [startDate].
 /// [ruleWeekdays]는 DateTime.monday(1)~sunday(7).
+/// [dueDate]는 지금 완료하는 회차의 예정일(미루기 전 원래 날짜). 고정 일정이면 넘겨야 한다.
 DateTime calculateNextDue({
   required RuleType ruleType,
   int ruleInterval = 1,
@@ -32,12 +33,17 @@ DateTime calculateNextDue({
   required DateTime startDate,
   DateTime? lastDoneDate,
   bool fixedSchedule = false,
+  DateTime? dueDate,
 }) {
   final start = dateOnly(startDate);
   if (lastDoneDate == null) return start;
   // 0 이하 간격이면 고정 일정 탐색이 끝나지 않거나 0으로 나누게 된다. 폼에서도 막지만 여기서도 1로 맞춘다.
   final interval = ruleInterval < 1 ? 1 : ruleInterval;
-  final last = dateOnly(lastDoneDate);
+  var last = dateOnly(lastDoneDate);
+  // 고정 일정에서 예정일보다 일찍 끝내면 그 회차는 끝낸 것으로 본다(바로 다음 날 다시 뜨지 않게).
+  if (fixedSchedule && dueDate != null && dateOnly(dueDate).isAfter(last)) {
+    last = dateOnly(dueDate);
+  }
 
   if (ruleType == RuleType.weekly) {
     // assumption: 매주는 ruleInterval을 무시한다(N주마다는 everyNWeeks). 요일이 비면 시작일의 요일.
@@ -77,9 +83,13 @@ DateTime calculateNextDue({
   return c;
 }
 
-/// 내일로 미루기: 이번 회차만 +1일. 다음 회차는 완료일(또는 고정 간격)로 다시 계산되므로 영향 없다.
-// assumption: 미룬 예정일을 다시 미루면 또 +1일.
-DateTime postponeDue(DateTime dueDate) => _addDays(dateOnly(dueDate), 1);
+/// 내일로 미루기: 이번 회차만. 밀린 일도 내일이 되도록 예정일과 [today] 중 늦은 날 + 1일.
+/// 다음 회차는 완료일(또는 고정 간격)로 다시 계산되므로 영향 없다.
+DateTime postponeDue(DateTime dueDate, DateTime today) {
+  final due = dateOnly(dueDate);
+  final now = dateOnly(today);
+  return _addDays(due.isAfter(now) ? due : now, 1);
+}
 
 /// 건너뛰기: 완료 기록 없이 다음 회차로.
 // 오늘이 아니라 건너뛴 회차의 예정일([dueDate]) 기준(docs/06 7절). 미룬 회차라면 미루기 전 원래 예정일을 넘길 것.
