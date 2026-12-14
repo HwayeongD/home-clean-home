@@ -10,9 +10,13 @@ import 'package:homecleanhome/widgets/check_circle.dart';
 /// 2026-12-14 는 월요일.
 final today = DateTime(2026, 12, 14);
 
-Future<ProviderContainer> pumpHome(WidgetTester tester) async {
+Future<ProviderContainer> pumpHome(
+  WidgetTester tester, {
   // 화면 문서의 기준 기기(390x844)보다 길게 잡아 모든 행이 한 번에 만들어지게 한다.
-  tester.view.physicalSize = const Size(390, 1600);
+  Size size = const Size(390, 1600),
+  double textScale = 1,
+}) async {
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final container = ProviderContainer(
@@ -22,7 +26,17 @@ Future<ProviderContainer> pumpHome(WidgetTester tester) async {
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
-      child: MaterialApp(theme: AppTheme.light, home: const HomeScreen()),
+      child: MaterialApp(
+        theme: AppTheme.light,
+        builder:
+            (context, child) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: TextScaler.linear(textScale)),
+              child: child!,
+            ),
+        home: const HomeScreen(),
+      ),
     ),
   );
   return container;
@@ -154,5 +168,19 @@ void main() {
 
     expect(find.text('오늘은 할 일이 없어요'), findsOneWidget);
     expect(find.textContaining('완료'), findsNothing);
+  });
+
+  testWidgets('글자를 아주 크게 해도 넘치지 않고 목록이 남는다', (tester) async {
+    await pumpHome(tester, size: const Size(360, 640), textScale: 3);
+
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(find.byType(ListView)).height, greaterThan(0));
+  });
+
+  testWidgets('글자 크기 200%에서 D-day 배지가 한 줄이다', (tester) async {
+    await pumpHome(tester, textScale: 2);
+
+    final size = tester.getSize(find.text('D-3'));
+    expect(size.width, greaterThan(size.height));
   });
 }

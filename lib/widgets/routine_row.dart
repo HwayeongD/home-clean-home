@@ -56,7 +56,13 @@ class RoutineRow extends StatelessWidget {
         child: Row(
           children: [
             if (leading case final w?)
-              SizedBox(width: AppSpacing.minTouch, child: Center(child: w))
+              // 글자가 커지면 배지가 넓어질 수 있게 최소 폭만 준다.
+              ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minWidth: AppSpacing.minTouch,
+                ),
+                child: Center(widthFactor: 1, child: w),
+              )
             else
               CheckCircle(state: state, onTap: onCheck, label: title),
             const SizedBox(width: AppSpacing.xs),

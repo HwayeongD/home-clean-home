@@ -36,7 +36,11 @@ class ScreenScaffold extends StatelessWidget {
                 AppSpacing.screenPadding,
                 AppSpacing.lg,
               ),
-              child: header,
+              // 위 영역은 스크롤되지 않아서, 글자 확대를 200%까지만 따라가게 해 목록 자리를 남긴다.
+              child: MediaQuery.withClampedTextScaling(
+                maxScaleFactor: 2,
+                child: header,
+              ),
             ),
             Expanded(
               child: DecoratedBox(
