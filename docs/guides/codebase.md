@@ -79,6 +79,7 @@
 |---|---|---|
 | `flutter_riverpod` | 상태관리 | 1단계 |
 | `go_router` | 라우팅 | 1단계 |
+| `flutter_localizations` (Flutter SDK) | 휠 선택기 등 기본 문구 한국어 표시 | 2단계 |
 | `intl` | 날짜 표시("12월 3일 수요일") | 2단계 |
 | `drift`, `drift_flutter`, `path_provider` | 로컬 DB | 4단계 |
 | `build_runner`, `drift_dev` (dev) | drift 코드 생성 | 4단계 |

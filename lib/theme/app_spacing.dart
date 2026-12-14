@@ -29,6 +29,7 @@ abstract final class AppSpacing {
   static const double progressBar = 8;
   static const double iconSize = 24;
   static const double chipHeight = 34;
+  static const double wheelHeight = 216; // 휠 선택기
   static const double outlineButtonHeight = 32;
 
   static const double hairline = 1;
