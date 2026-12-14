@@ -82,7 +82,7 @@ DateTime calculateNextDue({
 DateTime postponeDue(DateTime dueDate) => _addDays(dateOnly(dueDate), 1);
 
 /// 건너뛰기: 완료 기록 없이 다음 회차로.
-// assumption: 건너뛴 회차의 예정일([dueDate])에 한 것으로 보고 계산한다(오늘 기준 아님). 미룬 회차라면 미루기 전 원래 예정일을 넘길 것.
+// 오늘이 아니라 건너뛴 회차의 예정일([dueDate]) 기준(docs/06 7절). 미룬 회차라면 미루기 전 원래 예정일을 넘길 것.
 DateTime calculateNextDueAfterSkip({
   required RuleType ruleType,
   int ruleInterval = 1,
