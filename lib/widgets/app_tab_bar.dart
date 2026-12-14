@@ -33,19 +33,23 @@ class AppTabBar extends StatelessWidget {
       ),
       child: SafeArea(
         top: false,
-        child: SizedBox(
-          height: AppSpacing.tabBarHeight,
-          child: Row(
-            children: [
-              for (var i = 0; i < items.length; i++)
-                Expanded(
-                  child: _TabButton(
-                    item: items[i],
-                    selected: i == selectedIndex,
-                    onTap: () => onSelected(i),
+        // 글자 크기를 키워도 넘치지 않게 고정 높이 대신 최소 높이. 탭 터치 영역은 stretch 로 전체 높이.
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: AppSpacing.tabBarHeight),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < items.length; i++)
+                  Expanded(
+                    child: _TabButton(
+                      item: items[i],
+                      selected: i == selectedIndex,
+                      onTap: () => onSelected(i),
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
