@@ -31,8 +31,14 @@ void main() {
   });
 
   group('완료 기준', () {
-    test('매일', () {
+    test('매일 (간격 값은 무시)', () {
       expect(next(RuleType.daily, done: d(2026, 1, 5)), d(2026, 1, 6));
+      for (final fixed in [false, true]) {
+        expect(
+          next(RuleType.daily, interval: 5, done: d(2026, 1, 5), fixed: fixed),
+          d(2026, 1, 6),
+        );
+      }
     });
 
     test('N일마다: 제때 완료', () {
@@ -204,6 +210,23 @@ void main() {
     test('늦게 완료해도 원래 간격 유지', () {
       expect(every7(d(2026, 1, 8), d(2026, 1, 11)), d(2026, 1, 15));
       expect(every7(d(2026, 1, 8), d(2026, 1, 20)), d(2026, 1, 22));
+    });
+
+    test('첫 태스크를 시작일에 끝내면 시작일이 아니라 다음 간격 날짜', () {
+      expect(every7(d(2026, 1, 1), d(2026, 1, 1)), d(2026, 1, 8));
+    });
+
+    test('N개월마다: 간격 3개월', () {
+      expect(
+        next(
+          RuleType.everyNMonths,
+          interval: 3,
+          start: d(2026, 1, 31),
+          done: d(2026, 2, 1),
+          fixed: true,
+        ),
+        d(2026, 4, 30),
+      );
     });
 
     test('예정일 당일 완료는 다음 간격 날짜', () {
