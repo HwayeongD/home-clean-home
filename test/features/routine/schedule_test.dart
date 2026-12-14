@@ -404,13 +404,11 @@ void main() {
     List<DateTime> preview(
       RuleType type, {
       int interval = 1,
-      List<int> weekdays = const [],
       required DateTime start,
       int count = 3,
     }) => previewDueDates(
       ruleType: type,
       ruleInterval: interval,
-      ruleWeekdays: weekdays,
       startDate: start,
       count: count,
     );
@@ -453,18 +451,6 @@ void main() {
         d(2027, 1, 1),
         d(2027, 1, 2),
       ]);
-    });
-
-    test('매주 N요일: 시작일이 지정 요일이 아니어도 첫 회차는 시작일', () {
-      // 2026-12-14 월요일, 수·금
-      expect(
-        preview(
-          RuleType.weekly,
-          weekdays: [DateTime.wednesday, DateTime.friday],
-          start: d(2026, 12, 14),
-        ),
-        [d(2026, 12, 14), d(2026, 12, 16), d(2026, 12, 18)],
-      );
     });
 
     test('회차 수를 바꿀 수 있다', () {

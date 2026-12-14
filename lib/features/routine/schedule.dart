@@ -86,12 +86,11 @@ DateTime calculateNextDue({
 }
 
 /// 등록 화면의 "다음 예정일" 미리보기: 시작일부터 [count]회차. 매번 제날짜에 완료한다고 가정한다.
+/// 등록 화면에 매주 N요일·고정 일정이 없어 그 옵션은 받지 않는다(필요해지면 calculateNextDue처럼 추가).
 List<DateTime> previewDueDates({
   required RuleType ruleType,
   int ruleInterval = 1,
-  List<int> ruleWeekdays = const [],
   required DateTime startDate,
-  bool fixedSchedule = false,
   int count = 3,
 }) {
   final dates = <DateTime>[];
@@ -101,9 +100,7 @@ List<DateTime> previewDueDates({
       calculateNextDue(
         ruleType: ruleType,
         ruleInterval: ruleInterval,
-        ruleWeekdays: ruleWeekdays,
         startDate: startDate,
-        fixedSchedule: fixedSchedule,
         closed: prev == null ? null : (scheduled: prev, done: prev),
       ),
     );
