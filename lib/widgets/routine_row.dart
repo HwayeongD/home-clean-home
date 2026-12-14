@@ -13,6 +13,7 @@ class RoutineRow extends StatelessWidget {
     required this.title,
     this.meta,
     this.state = CheckState.todo,
+    this.leading,
     this.trailingText,
     this.trailing,
     this.onCheck,
@@ -24,6 +25,7 @@ class RoutineRow extends StatelessWidget {
   final String title;
   final String? meta;
   final CheckState state;
+  final Widget? leading; // 있으면 체크 원 대신 보인다(다가오는 일의 D-day 배지)
   final String? trailingText; // 예: "오전 9:00", "할 때 됐어요"
   final Widget? trailing; // 예: DdayBadge
   final VoidCallback? onCheck;
@@ -39,6 +41,21 @@ class RoutineRow extends StatelessWidget {
       'RoutineRow with onSkip/onPostpone needs a key',
     );
     final done = state == CheckState.done;
+    // 글자가 크면 오른쪽 정보가 제목 자리를 뺏으므로 제목 아래로 내린다.
+    final isLargeText = MediaQuery.textScalerOf(context).scale(1) > 1.5;
+    final extras = <Widget>[
+      if (trailingText case final t?)
+        Text(
+          t,
+          style:
+              state == CheckState.overdue
+                  ? AppTypography.caption
+                      .copyWith(color: AppColors.danger)
+                      .weight(FontWeight.w700)
+                  : AppTypography.caption,
+        ),
+      if (trailing case final w?) w,
+    ];
     final row = GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
@@ -53,7 +70,16 @@ class RoutineRow extends StatelessWidget {
         ),
         child: Row(
           children: [
-            CheckCircle(state: state, onTap: onCheck, label: title),
+            if (leading case final w?)
+              // 글자가 커지면 배지가 넓어질 수 있게 최소 폭만 준다.
+              ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minWidth: AppSpacing.minTouch,
+                ),
+                child: Center(widthFactor: 1, child: w),
+              )
+            else
+              CheckCircle(state: state, onTap: onCheck, label: title),
             const SizedBox(width: AppSpacing.xs),
             Expanded(
               child: Padding(
@@ -75,21 +101,12 @@ class RoutineRow extends StatelessWidget {
                     ),
                     if (meta case final m?)
                       Text(m, style: AppTypography.caption),
+                    if (isLargeText) ...extras,
                   ],
                 ),
               ),
             ),
-            if (trailingText case final t?)
-              Text(
-                t,
-                style: AppTypography.caption.copyWith(
-                  color:
-                      state == CheckState.overdue
-                          ? AppColors.danger
-                          : AppColors.textSecondary,
-                ),
-              ),
-            if (trailing case final w?) w,
+            if (!isLargeText) ...extras,
           ],
         ),
       ),

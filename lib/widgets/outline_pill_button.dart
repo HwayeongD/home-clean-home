@@ -24,18 +24,24 @@ class OutlinePillButton extends StatelessWidget {
           child: Center(
             widthFactor: 1,
             child: Container(
-              height: AppSpacing.outlineButtonHeight,
-              alignment: Alignment.center,
+              // 글자가 커지면 버튼도 커지게 최소 높이만 준다.
+              constraints: const BoxConstraints(
+                minHeight: AppSpacing.outlineButtonHeight,
+              ),
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
                 border: Border.all(color: AppColors.lavenderBorder),
               ),
-              child: Text(
-                label,
-                style: AppTypography.caption
-                    .copyWith(color: AppColors.primary)
-                    .weight(FontWeight.w700),
+              child: Center(
+                widthFactor: 1,
+                heightFactor: 1,
+                child: Text(
+                  label,
+                  style: AppTypography.caption
+                      .copyWith(color: AppColors.primary)
+                      .weight(FontWeight.w700),
+                ),
               ),
             ),
           ),

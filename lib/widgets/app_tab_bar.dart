@@ -82,11 +82,15 @@ class _TabButton extends StatelessWidget {
           children: [
             Icon(item.icon, size: AppSpacing.iconSize, color: color),
             const SizedBox(height: AppSpacing.xs),
-            Text(
-              item.label,
-              style: AppTypography.micro
-                  .copyWith(color: color)
-                  .weight(selected ? FontWeight.w700 : FontWeight.w500),
+            // 탭 칸은 좁아서 iOS 기본 탭 바처럼 글자 확대에 상한을 둔다.
+            MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.5,
+              child: Text(
+                item.label,
+                style: AppTypography.micro
+                    .copyWith(color: color)
+                    .weight(selected ? FontWeight.w700 : FontWeight.w500),
+              ),
             ),
           ],
         ),

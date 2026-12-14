@@ -21,6 +21,7 @@ abstract final class AppSpacing {
   static const double primaryButtonHeight = 54;
   static const double searchHeight = 44;
   static const double tabBarHeight = 76;
+  static const double shortScreenHeight = 480; // 이보다 낮으면 위 영역도 스크롤
   static const double storeButtonHeight = 40;
   static const double checkCircle = 26;
   static const double ddayBadge = 26;
