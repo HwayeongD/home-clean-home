@@ -109,6 +109,12 @@ linter:
 analyzer:
   exclude:
     - "**/*.g.dart"
+    - build/**
+    - android/**
+    - ios/**
+  errors:
+    # shortcut: material_ui·cupertino_ui 이전 전까지만 끈다. 다른 deprecation 경고도 함께 가려지므로 이전할 때 다시 켠다.
+    deprecated_member_use: ignore
 ```
 
 ## 7. 비밀 정보 (공개 저장소)
