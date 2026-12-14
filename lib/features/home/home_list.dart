@@ -92,17 +92,18 @@ HomeList buildHomeList(List<RoutineTask> tasks, DateTime now, {String? space}) {
   final today = dateOnly(now);
   final lastUpcoming = DateTime(today.year, today.month, today.day + 7);
   // 열린 태스크와 오늘 끝낸 태스크만 보인다(끝낸 것은 있던 묶음에 남는다).
-  final visible = [
-    for (final t in tasks)
-      if (t.status == TaskStatus.pending ||
-          (t.status == TaskStatus.done && t.doneOn == today))
-        t,
-  ]..sort((a, b) {
-    final byDate = a.dueDate.compareTo(b.dueDate);
-    return byDate != 0
-        ? byDate
-        : a.routine.notifyTime.compareTo(b.routine.notifyTime);
-  });
+  final visible =
+      [
+        for (final t in tasks)
+          if (t.status == TaskStatus.pending ||
+              (t.status == TaskStatus.done && t.doneOn == today))
+            t,
+      ]..sort((a, b) {
+        final byDate = a.dueDate.compareTo(b.dueDate);
+        return byDate != 0
+            ? byDate
+            : a.routine.notifyTime.compareTo(b.routine.notifyTime);
+      });
   final current = [
     for (final t in visible)
       if (!t.dueDate.isAfter(today)) t,

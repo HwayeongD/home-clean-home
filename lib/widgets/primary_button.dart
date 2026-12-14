@@ -35,12 +35,11 @@ class _PrimaryButtonState extends State<PrimaryButton> {
           height: AppSpacing.primaryButtonHeight,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color:
-                !enabled
-                    ? AppColors.outline
-                    : _isPressed
-                    ? AppColors.primaryPressed
-                    : AppColors.primary,
+            color: !enabled
+                ? AppColors.outline
+                : _isPressed
+                ? AppColors.primaryPressed
+                : AppColors.primary,
             borderRadius: BorderRadius.circular(AppSpacing.radiusButton),
           ),
           child: Text(

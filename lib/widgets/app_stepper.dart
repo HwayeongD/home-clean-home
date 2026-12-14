@@ -63,10 +63,9 @@ class _StepButton extends StatelessWidget {
               child: Icon(
                 icon,
                 size: AppSpacing.iconSmall,
-                color:
-                    onTap == null
-                        ? AppColors.textTertiary
-                        : AppColors.textPrimary,
+                color: onTap == null
+                    ? AppColors.textTertiary
+                    : AppColors.textPrimary,
               ),
             ),
           ),

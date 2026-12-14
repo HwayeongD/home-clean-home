@@ -34,25 +34,22 @@ class CheckCircle extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: done ? AppColors.primary : Colors.transparent,
-                border:
-                    done
-                        ? null
-                        : Border.all(
-                          width: AppSpacing.strokeBold,
-                          color:
-                              state == CheckState.overdue
-                                  ? AppColors.danger
-                                  : AppColors.outline,
-                        ),
+                border: done
+                    ? null
+                    : Border.all(
+                        width: AppSpacing.strokeBold,
+                        color: state == CheckState.overdue
+                            ? AppColors.danger
+                            : AppColors.outline,
+                      ),
               ),
-              child:
-                  done
-                      ? const Icon(
-                        Icons.check,
-                        size: AppSpacing.iconSmall,
-                        color: AppColors.onPrimary,
-                      )
-                      : null,
+              child: done
+                  ? const Icon(
+                      Icons.check,
+                      size: AppSpacing.iconSmall,
+                      color: AppColors.onPrimary,
+                    )
+                  : null,
             ),
           ),
         ),

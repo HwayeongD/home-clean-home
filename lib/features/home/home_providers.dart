@@ -67,8 +67,8 @@ class HomeTasks extends Notifier<List<RoutineTask>> {
       for (final t in state)
         t.id == id
             ? t.copyWith(
-              dueDate: postponeDue(t.dueDate, ref.read(todayProvider)),
-            )
+                dueDate: postponeDue(t.dueDate, ref.read(todayProvider)),
+              )
             : t,
     ];
     return () => _restore(task);

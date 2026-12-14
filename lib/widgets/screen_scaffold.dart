@@ -79,10 +79,9 @@ class _ScreenScaffoldState extends State<ScreenScaffold> {
                 if (isShort) const SizedBox.shrink() else top,
                 Expanded(
                   child: NestedScrollView(
-                    headerSliverBuilder:
-                        (context, _) => [
-                          if (isShort) SliverToBoxAdapter(child: top),
-                        ],
+                    headerSliverBuilder: (context, _) => [
+                      if (isShort) SliverToBoxAdapter(child: top),
+                    ],
                     body: sheet,
                   ),
                 ),

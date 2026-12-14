@@ -19,11 +19,10 @@ Future<List<T?>> _open<T>(
       supportedLocales: const [Locale('ko')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       home: Builder(
-        builder:
-            (context) => TextButton(
-              onPressed: () async => results.add(await show(context)),
-              child: const Text('열기'),
-            ),
+        builder: (context) => TextButton(
+          onPressed: () async => results.add(await show(context)),
+          child: const Text('열기'),
+        ),
       ),
     ),
   );
@@ -114,18 +113,14 @@ void main() {
     );
     expect(find.byIcon(Icons.check), findsOneWidget);
     // 화면 낭독기에도 "선택됨"으로 알려야 한다.
-    bool? isSelected(String label) =>
-        tester
-            .widget<Semantics>(
-              find
-                  .ancestor(
-                    of: find.text(label),
-                    matching: find.byType(Semantics),
-                  )
-                  .first,
-            )
-            .properties
-            .selected;
+    bool? isSelected(String label) => tester
+        .widget<Semantics>(
+          find
+              .ancestor(of: find.text(label), matching: find.byType(Semantics))
+              .first,
+        )
+        .properties
+        .selected;
     expect((isSelected('거실'), isSelected('주방')), (true, false));
 
     await _tapAndSettle(tester, find.text('주방'));

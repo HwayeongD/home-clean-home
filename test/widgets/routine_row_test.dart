@@ -8,8 +8,10 @@ import 'package:homecleanhome/widgets/primary_button.dart';
 import 'package:homecleanhome/widgets/progress_summary.dart';
 import 'package:homecleanhome/widgets/routine_row.dart';
 
-Widget _wrap(Widget child) =>
-    MaterialApp(theme: AppTheme.light, home: Scaffold(body: child));
+Widget _wrap(Widget child) => MaterialApp(
+  theme: AppTheme.light,
+  home: Scaffold(body: child),
+);
 
 void main() {
   testWidgets('RoutineRow: 오른쪽으로 밀면 건너뛰기, 왼쪽으로 밀면 미루기', (tester) async {

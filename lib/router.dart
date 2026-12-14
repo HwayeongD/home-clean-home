@@ -39,29 +39,25 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (kDebugMode)
         GoRoute(path: '/gallery', builder: (_, _) => const GalleryScreen()),
       StatefulShellRoute.indexedStack(
-        builder:
-            (context, state, shell) => Scaffold(
-              body: shell,
-              bottomNavigationBar: AppTabBar(
-                selectedIndex: shell.currentIndex,
-                onSelected: shell.goBranch,
-                items: [
-                  for (final t in _tabs)
-                    AppTabItem(label: t.label, icon: t.icon),
-                ],
-              ),
-            ),
+        builder: (context, state, shell) => Scaffold(
+          body: shell,
+          bottomNavigationBar: AppTabBar(
+            selectedIndex: shell.currentIndex,
+            onSelected: shell.goBranch,
+            items: [
+              for (final t in _tabs) AppTabItem(label: t.label, icon: t.icon),
+            ],
+          ),
+        ),
         branches: [
           for (final t in _tabs)
             StatefulShellBranch(
               routes: [
                 GoRoute(
                   path: t.path,
-                  builder:
-                      (context, state) =>
-                          t.path == '/home'
-                              ? const HomeScreen()
-                              : _TabPlaceholder(t.label, isComingSoon: t.soon),
+                  builder: (context, state) => t.path == '/home'
+                      ? const HomeScreen()
+                      : _TabPlaceholder(t.label, isComingSoon: t.soon),
                 ),
               ],
             ),

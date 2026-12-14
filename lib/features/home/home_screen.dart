@@ -35,27 +35,26 @@ class _HomeView extends ConsumerWidget {
     return ScreenScaffold(
       fab: Fab(onPressed: () => showComingSoon(context)),
       header: const _Header(),
-      body:
-          isEmpty
-              ? const Center(
-                child: Text('지금은 할 일이 없어요', style: AppTypography.bodyRegular),
-              )
-              : ListView(
-                // 마지막 행이 추가 버튼에 가리지 않게.
-                padding: const EdgeInsets.only(bottom: AppSpacing.fab * 2),
-                children: [
-                  for (final (title, tasks) in [
-                    ('할 때 된 일', list.overdue),
-                    ('오늘', list.today),
-                    ('다가오는 일', list.upcoming),
-                  ])
-                    if (tasks.isNotEmpty) ...[
-                      SectionHeader(title),
-                      for (final RoutineTask t in tasks)
-                        HomeTaskRow(t, key: ValueKey(t.id)),
-                    ],
-                ],
-              ),
+      body: isEmpty
+          ? const Center(
+              child: Text('지금은 할 일이 없어요', style: AppTypography.bodyRegular),
+            )
+          : ListView(
+              // 마지막 행이 추가 버튼에 가리지 않게.
+              padding: const EdgeInsets.only(bottom: AppSpacing.fab * 2),
+              children: [
+                for (final (title, tasks) in [
+                  ('할 때 된 일', list.overdue),
+                  ('오늘', list.today),
+                  ('다가오는 일', list.upcoming),
+                ])
+                  if (tasks.isNotEmpty) ...[
+                    SectionHeader(title),
+                    for (final RoutineTask t in tasks)
+                      HomeTaskRow(t, key: ValueKey(t.id)),
+                  ],
+              ],
+            ),
     );
   }
 }
@@ -92,10 +91,9 @@ class _Header extends ConsumerWidget {
         AppFilterChipRow(
           labels: ['전체', ...spaces],
           selectedIndex: selected == null ? 0 : spaces.indexOf(selected) + 1,
-          onSelected:
-              (i) => ref
-                  .read(spaceFilterProvider.notifier)
-                  .select(i == 0 ? null : spaces[i - 1]),
+          onSelected: (i) => ref
+              .read(spaceFilterProvider.notifier)
+              .select(i == 0 ? null : spaces[i - 1]),
         ),
       ],
     );

@@ -31,13 +31,11 @@ Future<ProviderContainer> pumpHome(
       container: container,
       child: MaterialApp(
         theme: AppTheme.light,
-        builder:
-            (context, child) => MediaQuery(
-              data: MediaQuery.of(
-                context,
-              ).copyWith(textScaler: TextScaler.linear(textScale)),
-              child: child!,
-            ),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child!,
+        ),
         home: const HomeScreen(),
       ),
     ),

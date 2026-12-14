@@ -39,10 +39,9 @@ class SegmentedControl extends StatelessWidget {
                     margin: const EdgeInsets.all(AppSpacing.xs),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color:
-                          i == selectedIndex
-                              ? AppColors.surface
-                              : Colors.transparent,
+                      color: i == selectedIndex
+                          ? AppColors.surface
+                          : Colors.transparent,
                       borderRadius: BorderRadius.circular(
                         AppSpacing.radiusPill,
                       ),
@@ -51,10 +50,9 @@ class SegmentedControl extends StatelessWidget {
                       labels[i],
                       style: AppTypography.label
                           .copyWith(
-                            color:
-                                i == selectedIndex
-                                    ? AppColors.primary
-                                    : AppColors.textSecondary,
+                            color: i == selectedIndex
+                                ? AppColors.primary
+                                : AppColors.textSecondary,
                           )
                           .weight(
                             i == selectedIndex
