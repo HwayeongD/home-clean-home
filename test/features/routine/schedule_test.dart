@@ -399,4 +399,65 @@ void main() {
   test('dateOnly는 시·분을 0으로', () {
     expect(dateOnly(DateTime(2026, 3, 4, 13, 45)), d(2026, 3, 4));
   });
+
+  group('다음 예정일 미리보기', () {
+    List<DateTime> preview(
+      RuleType type, {
+      int interval = 1,
+      required DateTime start,
+      int count = 3,
+    }) => previewDueDates(
+      ruleType: type,
+      ruleInterval: interval,
+      startDate: start,
+      count: count,
+    );
+
+    test('시작일이 첫 회차 (시각은 버림)', () {
+      expect(
+        preview(
+          RuleType.everyNDays,
+          interval: 7,
+          start: DateTime(2026, 12, 17, 15, 30),
+        ),
+        [d(2026, 12, 17), d(2026, 12, 24), d(2026, 12, 31)],
+      );
+    });
+
+    test('N주마다: 연말 넘김 (화면 시안의 예시)', () {
+      expect(
+        preview(RuleType.everyNWeeks, interval: 2, start: d(2026, 12, 17)),
+        [d(2026, 12, 17), d(2026, 12, 31), d(2027, 1, 14)],
+      );
+    });
+
+    test('N개월마다: 말일 보정은 완료 기준이라 이어진다 (1/31 → 2/28 → 3/28)', () {
+      expect(
+        preview(RuleType.everyNMonths, interval: 1, start: d(2027, 1, 31)),
+        [d(2027, 1, 31), d(2027, 2, 28), d(2027, 3, 28)],
+      );
+    });
+
+    test('N개월마다: 6개월', () {
+      expect(
+        preview(RuleType.everyNMonths, interval: 6, start: d(2026, 12, 14)),
+        [d(2026, 12, 14), d(2027, 6, 14), d(2027, 12, 14)],
+      );
+    });
+
+    test('매일', () {
+      expect(preview(RuleType.daily, start: d(2026, 12, 31)), [
+        d(2026, 12, 31),
+        d(2027, 1, 1),
+        d(2027, 1, 2),
+      ]);
+    });
+
+    test('회차 수를 바꿀 수 있다', () {
+      expect(preview(RuleType.daily, start: d(2026, 1, 1), count: 1), [
+        d(2026, 1, 1),
+      ]);
+      expect(preview(RuleType.daily, start: d(2026, 1, 1), count: 0), isEmpty);
+    });
+  });
 }

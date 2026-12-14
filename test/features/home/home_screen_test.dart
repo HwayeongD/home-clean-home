@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:homecleanhome/features/home/home_list.dart';
 import 'package:homecleanhome/features/home/home_providers.dart';
 import 'package:homecleanhome/features/home/home_screen.dart';
+import 'package:homecleanhome/features/routine/schedule.dart';
 import 'package:homecleanhome/theme/app_spacing.dart';
 import 'package:homecleanhome/theme/app_theme.dart';
 import 'package:homecleanhome/widgets/check_circle.dart';
@@ -252,5 +254,29 @@ void main() {
       expect(tester.takeException(), isNull, reason: '$size');
       expect(find.byType(ListView), findsOneWidget);
     }
+  });
+
+  testWidgets('알림을 끈 루틴은 오늘 행에 시간을 보이지 않는다', (tester) async {
+    final container = await pumpHome(tester);
+    final tasks = container.read(homeTasksProvider.notifier);
+    for (final (id, on) in [('on', true), ('off', false)]) {
+      tasks.addRoutine(
+        Routine(
+          id: id,
+          title: '알림 $id',
+          space: '현관',
+          category: RoutineCategory.etc,
+          ruleType: RuleType.daily,
+          startDate: today,
+          notifyTime: Duration(hours: 7, minutes: on ? 10 : 20),
+          notifyEnabled: on,
+        ),
+      );
+    }
+    await tester.pumpAndSettle();
+
+    expect(find.text('알림 off'), findsOneWidget);
+    expect(find.text('오전 7:10'), findsOneWidget);
+    expect(find.text('오전 7:20'), findsNothing);
   });
 }

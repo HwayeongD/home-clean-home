@@ -15,6 +15,10 @@ class Routine {
     this.ruleInterval = 1,
     required this.startDate,
     required this.notifyTime,
+    this.notifyEnabled = true,
+    this.notifyAdvanceDays = 0,
+    this.memo,
+    this.purchaseUrl,
   });
 
   final String id;
@@ -25,6 +29,10 @@ class Routine {
   final int ruleInterval;
   final DateTime startDate;
   final Duration notifyTime; // 자정부터
+  final bool notifyEnabled;
+  final int notifyAdvanceDays; // 미리 알림: 0(당일)·1·3일 전
+  final String? memo;
+  final String? purchaseUrl; // 소모품만
 }
 
 /// 루틴의 한 회차 (docs/06 routine_tasks).

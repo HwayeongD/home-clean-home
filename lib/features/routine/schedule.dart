@@ -85,6 +85,29 @@ DateTime calculateNextDue({
   return c;
 }
 
+/// 등록 화면의 "다음 예정일" 미리보기: 시작일부터 [count]회차. 매번 제날짜에 완료한다고 가정한다.
+/// 등록 화면에 매주 N요일·고정 일정이 없어 그 옵션은 받지 않는다(필요해지면 calculateNextDue처럼 추가).
+List<DateTime> previewDueDates({
+  required RuleType ruleType,
+  int ruleInterval = 1,
+  required DateTime startDate,
+  int count = 3,
+}) {
+  final dates = <DateTime>[];
+  for (var i = 0; i < count; i++) {
+    final prev = dates.isEmpty ? null : dates.last;
+    dates.add(
+      calculateNextDue(
+        ruleType: ruleType,
+        ruleInterval: ruleInterval,
+        startDate: startDate,
+        closed: prev == null ? null : (scheduled: prev, done: prev),
+      ),
+    );
+  }
+  return dates;
+}
+
 /// 내일로 미루기: 열린 태스크의 날짜만 옮긴다. 밀린 일도 내일이 되도록 예정일과 [today] 중 늦은 날 + 1일.
 /// 태스크의 원래 예정일은 그대로라 다음 태스크 계산에는 영향이 없다.
 DateTime postponeDue(DateTime dueDate, DateTime today) {

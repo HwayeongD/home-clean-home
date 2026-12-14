@@ -78,7 +78,9 @@ class HomeTaskRow extends ConsumerWidget {
               ? null
               : late > 0
               ? '$late일 지났어요'
-              : _timeLabel(routine.notifyTime),
+              : routine.notifyEnabled
+              ? _timeLabel(routine.notifyTime)
+              : null,
       onCheck: () => tasks.toggleDone(task.id),
       onTap: () => showComingSoon(context),
       onPostpone: isDone ? null : () => swipe(tasks.postpone, '내일로 미뤘어요'),
