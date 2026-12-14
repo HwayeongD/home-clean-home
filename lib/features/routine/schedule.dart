@@ -35,6 +35,8 @@ DateTime calculateNextDue({
 }) {
   final start = dateOnly(startDate);
   if (lastDoneDate == null) return start;
+  // 0 이하 간격이면 고정 일정 탐색이 끝나지 않거나 0으로 나누게 된다. 폼에서도 막지만 여기서도 1로 맞춘다.
+  final interval = ruleInterval < 1 ? 1 : ruleInterval;
   final last = dateOnly(lastDoneDate);
 
   if (ruleType == RuleType.weekly) {
@@ -49,13 +51,15 @@ DateTime calculateNextDue({
 
   final isMonths = ruleType == RuleType.everyNMonths;
   final step = switch (ruleType) {
-    RuleType.everyNDays => ruleInterval,
-    RuleType.everyNWeeks => ruleInterval * 7,
-    _ => isMonths ? ruleInterval : 1, // daily
+    RuleType.everyNDays => interval,
+    RuleType.everyNWeeks => interval * 7,
+    _ => isMonths ? interval : 1, // daily
   };
 
   if (!fixedSchedule) {
-    return isMonths ? _addMonths(last, step) : _addDays(last, step);
+    final next = isMonths ? _addMonths(last, step) : _addDays(last, step);
+    // assumption: 시작일 이전에 완료한 기록이어도 다음 예정일이 시작일보다 앞서지 않는다(고정 일정과 같은 동작).
+    return next.isBefore(start) ? start : next;
   }
 
   // assumption: 고정 일정은 시작일 + k*간격 중 완료일 이후 첫 날짜. 개월은 매번 시작일에서 더해 말일 보정이 누적되지 않게 한다.

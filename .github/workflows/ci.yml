@@ -17,4 +17,7 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter analyze
+      # 일광절약시간(DST)이 있는 시간대에서 돌려야 날짜 계산의 DST 테스트가 의미가 있다.
       - run: flutter test
+        env:
+          TZ: America/New_York

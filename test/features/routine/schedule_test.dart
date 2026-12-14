@@ -221,14 +221,67 @@ void main() {
       expect(r, d(2027, 1, 3));
     });
 
-    test('일광절약시간(DST) 구간을 지나도 날짜가 어긋나지 않음', () {
+    // DST가 있는 시간대에서만 의미가 있다: `TZ=America/New_York flutter test` (CI가 이렇게 돌린다, .github/workflows/ci.yml).
+    // 한국 시간대에서는 항상 통과한다.
+    test('DST 시작(3/8)·종료(11/1) 구간을 지나도 날짜가 어긋나지 않음', () {
+      expect(
+        calculateNextDue(
+          ruleType: RuleType.everyNDays,
+          ruleInterval: 3,
+          startDate: start,
+          lastDoneDate: d(2026, 3, 7),
+        ),
+        d(2026, 3, 10),
+      );
+      expect(
+        calculateNextDue(
+          ruleType: RuleType.everyNDays,
+          ruleInterval: 3,
+          startDate: start,
+          lastDoneDate: d(2026, 10, 30),
+        ),
+        d(2026, 11, 2),
+      );
+      expect(
+        calculateNextDue(
+          ruleType: RuleType.everyNWeeks,
+          ruleInterval: 1,
+          startDate: start,
+          fixedSchedule: true,
+          lastDoneDate: d(2026, 3, 5),
+        ),
+        d(2026, 3, 12),
+      );
+    });
+
+    test('간격이 0 이하여도 멈추지 않고 1로 계산', () {
+      for (final type in RuleType.values) {
+        for (final fixed in [false, true]) {
+          final r = calculateNextDue(
+            ruleType: type,
+            ruleInterval: 0,
+            ruleWeekdays: [DateTime.monday],
+            startDate: start,
+            lastDoneDate: d(2026, 1, 10),
+            fixedSchedule: fixed,
+          );
+          expect(
+            r.isAfter(d(2026, 1, 10)),
+            isTrue,
+            reason: '$type fixed=$fixed',
+          );
+        }
+      }
+    });
+
+    test('시작일보다 앞선 날짜로 완료해도 예정일은 시작일 이후', () {
       final r = calculateNextDue(
         ruleType: RuleType.everyNDays,
         ruleInterval: 3,
         startDate: start,
-        lastDoneDate: d(2026, 3, 7), // 미국 DST 시작 3/8
+        lastDoneDate: d(2025, 12, 25),
       );
-      expect(r, d(2026, 3, 10));
+      expect(r, start);
     });
   });
 
@@ -237,16 +290,36 @@ void main() {
       expect(postponeDue(d(2026, 1, 31)), d(2026, 2, 1));
     });
 
-    test('미루기: 다음 회차는 영향 없음 (미룬 뒤 완료해도 완료일 기준으로 계산)', () {
-      // 예정 1/8 -> 미뤄서 1/9, 1/8에 실제로 완료하면 다음은 1/15
-      expect(postponeDue(d(2026, 1, 8)), d(2026, 1, 9));
+    test('미루기: 다음 회차는 영향 없음 - 고정 일정이면 미룬 날 완료해도 원래 간격', () {
+      // 시작 1/1, 7일마다 고정. 예정 1/8을 1/9로 미루고 1/9에 완료 → 다음은 1/15 (1/16 아님)
+      final due = calculateNextDue(
+        ruleType: RuleType.everyNDays,
+        ruleInterval: 7,
+        startDate: start,
+        lastDoneDate: d(2026, 1, 1),
+        fixedSchedule: true,
+      );
+      expect(due, d(2026, 1, 8));
+      final postponed = postponeDue(due);
+      expect(postponed, d(2026, 1, 9));
       final next = calculateNextDue(
         ruleType: RuleType.everyNDays,
         ruleInterval: 7,
         startDate: start,
-        lastDoneDate: d(2026, 1, 8),
+        lastDoneDate: postponed, // 미룬 날 완료
+        fixedSchedule: true,
       );
       expect(next, d(2026, 1, 15));
+    });
+
+    test('미루기: 완료 기준이면 미룬 날 완료한 날짜부터 다시 센다', () {
+      final next = calculateNextDue(
+        ruleType: RuleType.everyNDays,
+        ruleInterval: 7,
+        startDate: start,
+        lastDoneDate: postponeDue(d(2026, 1, 8)), // 1/9 완료
+      );
+      expect(next, d(2026, 1, 16));
     });
 
     test('건너뛰기: 예정일에 한 것으로 보고 다음 회차로', () {
