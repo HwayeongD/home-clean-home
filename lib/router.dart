@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -33,8 +34,9 @@ final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: '/home',
     routes: [
-      // 개발용 컴포넌트 갤러리(탭 밖). 출시 전에 제거한다.
-      GoRoute(path: '/gallery', builder: (_, _) => const GalleryScreen()),
+      // 개발용 컴포넌트 갤러리(탭 밖). 릴리스 빌드에는 등록되지 않는다.
+      if (kDebugMode)
+        GoRoute(path: '/gallery', builder: (_, _) => const GalleryScreen()),
       StatefulShellRoute.indexedStack(
         builder:
             (context, state, shell) => Scaffold(

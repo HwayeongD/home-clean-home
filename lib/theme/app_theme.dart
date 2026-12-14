@@ -102,7 +102,7 @@ abstract final class AppTheme {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: AppColors.surface,
-      hintStyle: AppTypography.body.copyWith(color: AppColors.textTertiary),
+      hintStyle: AppTypography.body.copyWith(color: AppColors.textSecondary),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(AppSpacing.radiusInput),
         borderSide: const BorderSide(color: AppColors.border),

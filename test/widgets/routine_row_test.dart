@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:homecleanhome/theme/app_theme.dart';
 import 'package:homecleanhome/theme/app_colors.dart';
+import 'package:homecleanhome/widgets/check_circle.dart';
 import 'package:homecleanhome/widgets/primary_button.dart';
 import 'package:homecleanhome/widgets/progress_summary.dart';
 import 'package:homecleanhome/widgets/routine_row.dart';
@@ -120,5 +121,13 @@ void main() {
     await tester.pump();
     expect(buttonColor(tester), AppColors.outline);
     await g2.up();
+  });
+
+  testWidgets('RoutineRow: 체크 원이 제목을 읽기 라벨로 가진다', (tester) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(_wrap(const RoutineRow(title: '욕실 청소')));
+
+    expect(tester.getSemantics(find.byType(CheckCircle)).label, '욕실 청소');
+    handle.dispose();
   });
 }

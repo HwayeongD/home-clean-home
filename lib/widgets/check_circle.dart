@@ -7,10 +7,11 @@ enum CheckState { todo, overdue, done }
 
 /// 체크 원. 기본 outline 테두리, 밀린 일 danger 테두리, 완료 primary 채움 + 흰 체크.
 class CheckCircle extends StatelessWidget {
-  const CheckCircle({super.key, required this.state, this.onTap});
+  const CheckCircle({super.key, required this.state, this.onTap, this.label});
 
   final CheckState state;
   final VoidCallback? onTap;
+  final String? label; // 스크린 리더가 어떤 루틴인지 읽도록. RoutineRow 가 제목을 넘긴다.
 
   @override
   Widget build(BuildContext context) {
@@ -18,6 +19,7 @@ class CheckCircle extends StatelessWidget {
     return Semantics(
       button: true,
       checked: done,
+      label: label,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,

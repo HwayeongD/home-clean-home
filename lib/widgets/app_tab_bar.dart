@@ -70,7 +70,6 @@ class _TabButton extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: item.label,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,

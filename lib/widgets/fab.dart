@@ -48,10 +48,13 @@ class Fab extends StatelessWidget {
               Icon(icon, color: AppColors.onPrimary, size: AppSpacing.iconSize),
               if (label case final l?) ...[
                 const SizedBox(width: AppSpacing.sm),
-                Text(
-                  l,
-                  style: AppTypography.section.copyWith(
-                    color: AppColors.onPrimary,
+                // 읽기 라벨은 바깥 Semantics 에 있어서 중복해서 읽지 않게 뺀다.
+                ExcludeSemantics(
+                  child: Text(
+                    l,
+                    style: AppTypography.section.copyWith(
+                      color: AppColors.onPrimary,
+                    ),
                   ),
                 ),
               ],

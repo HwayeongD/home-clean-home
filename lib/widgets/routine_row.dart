@@ -53,7 +53,7 @@ class RoutineRow extends StatelessWidget {
         ),
         child: Row(
           children: [
-            CheckCircle(state: state, onTap: onCheck),
+            CheckCircle(state: state, onTap: onCheck, label: title),
             const SizedBox(width: AppSpacing.xs),
             Expanded(
               child: Padding(
