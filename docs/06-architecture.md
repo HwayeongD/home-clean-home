@@ -10,7 +10,7 @@
 |---|---|
 | 패키지 ID | `com.ddtt.homecleanhome` (iOS Bundle ID, Android applicationId 동일) |
 | 앱 표시 이름 | HOME CLEAN HOME |
-| 플랫폼 | iOS · Android, Flutter stable 3.50.1 (CI와 같은 버전) |
+| 플랫폼 | iOS · Android, Flutter stable 3.50.1 (CI와 같은 버전). 최소 지원: iOS 15, Android 7.0 (API 24) |
 
 생성 명령: `flutter create --org com.ddtt --project-name homecleanhome .`
 
