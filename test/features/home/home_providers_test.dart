@@ -1,0 +1,141 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:homecleanhome/features/home/home_list.dart';
+import 'package:homecleanhome/features/home/home_providers.dart';
+
+/// 2026-12-14 는 월요일.
+final today = DateTime(2026, 12, 14);
+
+ProviderContainer container([DateTime? now]) {
+  final c = ProviderContainer(
+    overrides: [todayProvider.overrideWithValue(now ?? today)],
+  );
+  addTearDown(c.dispose);
+  return c;
+}
+
+List<String> titles(List<RoutineTask> tasks) => [
+  for (final t in tasks) t.routine.title,
+];
+
+RoutineTask find(HomeList list, String title) => [
+  ...list.overdue,
+  ...list.today,
+  ...list.upcoming,
+].firstWhere((t) => t.routine.title == title);
+
+void main() {
+  test('더미 데이터: 세 묶음, 남은 3개, 4개 중 1개 완료', () {
+    final list = container().read(homeListProvider);
+
+    expect(titles(list.overdue), ['냉장고 정리']);
+    expect(titles(list.today), ['몬스테라 물 주기', '욕실 배수구 청소', '침구 세탁']);
+    expect(titles(list.upcoming), ['정수기 필터 교체', '에어컨 필터 청소', '침구 세탁']);
+    expect((list.doneCount, list.totalCount, list.remainingCount), (1, 4, 3));
+  });
+
+  test('날짜는 오늘 기준: 다른 날에 실행해도 같은 모습', () {
+    final list = container(DateTime(2028, 2, 27)).read(homeListProvider);
+
+    expect(
+      (list.overdue.length, list.today.length, list.upcoming.length),
+      (1, 3, 3),
+    );
+  });
+
+  test('공간 필터는 목록만 거르고 개수는 집 전체', () {
+    final c = container();
+    c.read(spaceFilterProvider.notifier).select('주방');
+    final list = c.read(homeListProvider);
+
+    expect(titles(list.overdue), ['냉장고 정리']);
+    expect(list.today, isEmpty);
+    expect(titles(list.upcoming), ['정수기 필터 교체']);
+    expect((list.doneCount, list.totalCount), (1, 4));
+  });
+
+  test('체크: 그 자리에 완료로 남고, 다음 태스크가 생긴다. 다시 누르면 취소', () {
+    final c = container();
+    final id = find(c.read(homeListProvider), '냉장고 정리').id;
+    final tasks = c.read(homeTasksProvider.notifier);
+    final before = c.read(homeTasksProvider).length;
+
+    tasks.toggleDone(id);
+    var list = c.read(homeListProvider);
+    expect(list.overdue.single.status, TaskStatus.done);
+    expect(list.overdue.single.doneOn, today);
+    expect((list.doneCount, list.totalCount), (2, 4));
+    // 2주마다라 다음은 12/28, 7일 밖이라 목록에는 안 보인다.
+    expect(c.read(homeTasksProvider).last.dueDate, DateTime(2026, 12, 28));
+
+    tasks.toggleDone(id);
+    list = c.read(homeListProvider);
+    expect(list.overdue.single.status, TaskStatus.pending);
+    expect(list.overdue.single.doneOn, isNull);
+    expect(c.read(homeTasksProvider).length, before);
+  });
+
+  test('다 끝내면 남은 개수 0', () {
+    final c = container();
+    final tasks = c.read(homeTasksProvider.notifier);
+    for (final title in ['냉장고 정리', '몬스테라 물 주기', '욕실 배수구 청소']) {
+      tasks.toggleDone(find(c.read(homeListProvider), title).id);
+    }
+    final list = c.read(homeListProvider);
+    expect((list.remainingCount, list.totalCount), (0, 4));
+  });
+
+  test('미루기: 밀린 일도 내일로 가고, 되돌리기로 원래대로', () {
+    final c = container();
+    final id = find(c.read(homeListProvider), '냉장고 정리').id;
+
+    final undo = c.read(homeTasksProvider.notifier).postpone(id);
+    var list = c.read(homeListProvider);
+    expect(list.overdue, isEmpty);
+    expect(find(list, '냉장고 정리').dueDate, DateTime(2026, 12, 15));
+    expect(list.totalCount, 3);
+
+    undo();
+    list = c.read(homeListProvider);
+    expect(list.overdue.single.dueDate, DateTime(2026, 12, 12));
+    expect(list.totalCount, 4);
+  });
+
+  test('건너뛰기: 그 회차 예정일 기준으로 다음이 생기고, 완료로 세지 않는다. 되돌리기', () {
+    final c = container();
+    final id = find(c.read(homeListProvider), '냉장고 정리').id;
+    final before = c.read(homeTasksProvider).length;
+
+    final undo = c.read(homeTasksProvider.notifier).skip(id);
+    var list = c.read(homeListProvider);
+    expect(list.overdue, isEmpty);
+    expect((list.doneCount, list.totalCount), (1, 3));
+    // 예정 12/12 + 2주
+    expect(c.read(homeTasksProvider).last.dueDate, DateTime(2026, 12, 26));
+
+    undo();
+    list = c.read(homeListProvider);
+    expect(list.overdue.single.id, id);
+    expect(c.read(homeTasksProvider).length, before);
+  });
+
+  test('건너뛴 뒤 되돌리기 전에 다음 회차를 체크해도, 되돌리면 태스크는 1개만 열린다', () {
+    final c = container();
+    final tasks = c.read(homeTasksProvider.notifier);
+    final water = find(c.read(homeListProvider), '몬스테라 물 주기');
+
+    final undo = tasks.skip(water.id);
+    tasks.toggleDone(c.read(homeTasksProvider).last.id);
+    undo();
+
+    final open = c
+        .read(homeTasksProvider)
+        .where(
+          (t) =>
+              t.routine.id == water.routine.id &&
+              t.status == TaskStatus.pending,
+        );
+    expect(open.single.id, water.id);
+  });
+}
