@@ -1,6 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
+import 'package:homecleanhome/features/gallery/gallery_screen.dart';
+import 'package:homecleanhome/widgets/app_tab_bar.dart';
 
 // 임시 화면: 탭마다 제목만 보인다. 실제 화면은 이후 이슈에서 교체한다.
 class _TabPlaceholder extends StatelessWidget {
@@ -30,16 +34,19 @@ final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: '/home',
     routes: [
+      // 개발용 컴포넌트 갤러리(탭 밖). 릴리스 빌드에는 등록되지 않는다.
+      if (kDebugMode)
+        GoRoute(path: '/gallery', builder: (_, _) => const GalleryScreen()),
       StatefulShellRoute.indexedStack(
         builder:
             (context, state, shell) => Scaffold(
               body: shell,
-              bottomNavigationBar: NavigationBar(
+              bottomNavigationBar: AppTabBar(
                 selectedIndex: shell.currentIndex,
-                onDestinationSelected: shell.goBranch,
-                destinations: [
+                onSelected: shell.goBranch,
+                items: [
                   for (final t in _tabs)
-                    NavigationDestination(icon: Icon(t.icon), label: t.label),
+                    AppTabItem(label: t.label, icon: t.icon),
                 ],
               ),
             ),
