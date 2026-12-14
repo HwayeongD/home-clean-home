@@ -1,0 +1,96 @@
+# 04. 디자인 시스템
+
+> 시안 원본(Design 캔버스): https://claude.ai/artifact/SgJXiFXQmPNQThXuFq7CqY
+> 홈 · 루틴 등록 · 꿀템 · 커뮤니티 · 컬러 가이드 5개 아트보드. 아래 값은 그 시안에서 뽑아 정리한 것이다.
+
+## 원칙
+
+1. **한 화면이 한눈에.** 모든 화면은 두 층이다.
+   - 위: 연한 배경(`bg`) 위에 제목·요약·필터.
+   - 아래: 위 모서리만 둥근 흰 시트(`surface`) 하나에 목록을 구분선으로 나열.
+2. **카드를 따로 띄우지 않는다.** 그림자 있는 카드 여러 장 대신 시트 안의 행(row)과 구분선. 묶음을 나눌 때는 8px 두께의 `bg` 색 띠를 쓴다.
+3. **색의 역할을 섞지 않는다.** 누르는 것은 블루, 꾸미고 강조하는 것은 라벤더. 카테고리·공간별 색 배지 금지.
+4. **경고색은 밀린 일에만**, 그것도 점 하나·짧은 텍스트 정도로 절제한다.
+5. Material 기본 느낌 지우기: 리플 색, 스위치, 체크박스, 바텀시트, 스낵바까지 토큰으로 직접 테마를 준다.
+
+## 컬러 토큰
+
+| 토큰 | 값 | 용도 |
+|---|---|---|
+| `primary` | `#2D5BD7` | 버튼, 선택 상태, 진행 바, 활성 탭, 링크 |
+| `primaryPressed` | `#2249B0` | 눌림 |
+| `lavender` | `#8E7CE0` | 그래픽·일러스트 포인트 (텍스트로 쓰지 않음, 대비 부족) |
+| `lavenderSoft` | `#EFEBFC` | 배지·D-day 원·강조 배경 |
+| `lavenderTrack` | `#E5E0FA` | 진행 바 트랙 |
+| `lavenderBorder` | `#D6CDF5` | 보조 버튼(아웃라인 칩) 테두리 |
+| `lavenderText` | `#5B47B8` | 라벤더 배경 위 텍스트, 연속 달성 같은 강조 텍스트 |
+| `bg` | `#F6F7FC` | 화면 배경(푸른 기운의 흰색), 묶음 구분 띠 |
+| `surface` | `#FFFFFF` | 시트, 입력창 |
+| `surfaceMuted` | `#ECEEF6` | 칩, 검색창, 세그먼트 트랙, 행 구분선 |
+| `border` | `#E3E6F0` | 시트 윗선, 탭바 윗선 |
+| `textPrimary` | `#1B2033` | 본문·제목, 선택된 필터 칩 배경 |
+| `textSecondary` | `#5B6275` | 보조 텍스트(날짜, 메타 정보) |
+| `textTertiary` | `#8A90A2` | 완료된 항목, 비활성 (본문 크기에선 쓰지 않음) |
+| `outline` | `#D5DAE6` | 체크 원 기본 테두리, 스테퍼 버튼 테두리 |
+| `danger` | `#A3243B` | 밀린 일 표시에만 |
+
+**시안에서 고칠 점:** 시안의 회색들(`#5E6B68`, `#6B7673`, `#7D8885`, `#C8D3D0`, `#DDE3E1`, `#3D4946`)은 이전 틸 시안에서 남은 **초록 기운 회색**이다. 위 표의 블루그레이 값(`textSecondary`, `textTertiary`, `outline`)으로 바꿔서 구현한다.
+
+대비: `primary`/흰색 약 5.9:1, `textSecondary`/흰색 약 6:1로 본문 가능. `lavender`는 흰 배경 텍스트로 쓰지 않는다.
+
+## 타이포그래피 (Noto Sans KR)
+
+| 토큰 | 크기 / 굵기 | 쓰임 |
+|---|---|---|
+| `display` | 22 / 800, 자간 -0.5 | 화면 제목 ("오늘 할 일 3개 남았어요") |
+| `title` | 17 / 700 | 상단 바 제목 |
+| `section` | 15 / 700 | 시트 안 묶음 제목 ("오늘", "다가오는 일") |
+| `body` | 15 / 500 | 행 제목, 입력값 |
+| `bodyRegular` | 14 / 400, 행간 1.55 | 본문 글 |
+| `label` | 13 / 500 | 칩, 세그먼트, 보조 버튼 |
+| `caption` | 12 / 400 | 메타 정보 ("주방 · 2주마다") |
+| `micro` | 11 / 500~700 | 탭 라벨, D-day 배지, 고지 문구 |
+
+## 간격 · 모서리 · 크기
+
+- 화면 좌우 여백 20. 위 영역 내부 간격 14~16. 행 상하 패딩 12.
+- 모서리: 시트 24(위쪽만), 썸네일·입력창·판매처 버튼 12, 주 버튼 16, 칩·세그먼트·아웃라인 버튼은 완전 둥글게(999).
+- 터치 영역 최소 44. 아이콘 버튼 44×44, FAB 56, 주 버튼 높이 54, 입력창 46, 탭바 76.
+- 그림자는 FAB에만(`0 6 16 rgba(45,91,215,0.3)`). 시트는 그림자 대신 윗선 1px `border`.
+
+## 공통 컴포넌트
+
+| 컴포넌트 | 설명 |
+|---|---|
+| `ScreenScaffold` | 위 영역(헤더 슬롯) + 흰 시트(본문 슬롯) + 하단 탭바. 모든 탭 화면의 뼈대 |
+| `AppTabBar` | 홈 · 루틴 · 꿀템 · 커뮤니티 · 마이. 활성은 `primary` + 굵게, 비활성은 `textSecondary`. 선 아이콘(stroke 2) |
+| `FilterChip` | 선택 시 `textPrimary` 배경 + 흰 글자, 미선택 `surfaceMuted`. 가로 스크롤 |
+| `SegmentedControl` | `surfaceMuted` 트랙 안에 흰 알약. 선택 글자 `primary` 굵게 |
+| `RoutineRow` | 체크 원(26) + 제목/메타 + 오른쪽 보조 정보(시간, "할 때 됐어요", D-day). 스와이프로 미루기·건너뛰기 |
+| `CheckCircle` | 기본: `outline` 2px 테두리. 밀린 일: `danger` 테두리. 완료: `primary` 채움 + 흰 체크, 제목 취소선 + `textTertiary` |
+| `DdayBadge` | 26 원형, `lavenderSoft` 배경, `primary` 11/700 "D-3" |
+| `SectionHeader` | `section` 제목 + 오른쪽 `caption` 개수/링크 |
+| `SettingRow` | 왼쪽 라벨, 오른쪽 값(`primary` 500) + ›. 행 사이 구분선 |
+| `ProgressSummary` | 8px 진행 바(`lavenderTrack` 트랙, `primary` 채움) + "5개 중 2개 완료" / "12일 연속 달성 중"(`lavenderText`) |
+| `PrimaryButton` | 높이 54, 모서리 16, `primary` 배경 |
+| `OutlinePillButton` | `lavenderBorder` 테두리, `primary` 12/700 글자 ("필터 보기", "+ 루틴으로 추가") |
+| `StoreButtons` | 쿠팡 · 네이버 · 오늘의집 3열, 높이 40, 모서리 12, `outline` 테두리. 아래 제휴 고지 문구 |
+| `Fab` | 56 원형 `primary`, + 아이콘. 커뮤니티는 "글쓰기" 확장형 |
+| `SearchField` | 44 높이 알약형 `surfaceMuted` |
+| `Stepper` | 32 원형 −/+ 버튼과 가운데 값 ("2주마다") |
+
+## Flutter 구현 가이드
+
+```
+lib/theme/
+  app_colors.dart      # 위 컬러 토큰 (const Color)
+  app_typography.dart  # TextStyle 토큰
+  app_spacing.dart     # 여백·모서리·크기 상수
+  app_theme.dart       # ThemeData: ColorScheme을 토큰으로 직접 구성, 컴포넌트 테마 지정
+lib/widgets/           # 위 공통 컴포넌트
+lib/features/gallery/  # 컴포넌트 갤러리 화면 (개발용)
+```
+
+- `ColorScheme.fromSeed`로 자동 생성하지 말고, `primary`, `surface`, `onSurface` 등을 토큰 값으로 직접 넣는다.
+- 색을 위젯에 하드코딩하지 않는다. 필요하면 `ThemeExtension`으로 라벤더·danger 같은 커스텀 토큰을 노출한다.
+- 폰트는 Noto Sans KR을 에셋으로 번들(오프라인·첫 실행 깜빡임 방지)하는 쪽을 권장.
