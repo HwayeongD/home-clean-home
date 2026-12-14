@@ -65,7 +65,10 @@
 - MVP는 집이 하나뿐이라 `homes` 테이블은 만들지 않는다(가족 공유 때 추가).
 - 템플릿은 DB가 아니라 Dart 상수 목록(`presets.dart`)으로 둔다.
 - `nextDueDate`는 완료·수정할 때마다 `schedule.dart`로 다시 계산해서 저장(목록 정렬용).
-- `routine_logs.dueDate`: 다시 계산할 때 마지막 완료 기록의 `doneOn`과 함께 `calculateNextDue`에 넘긴다. 없으면 고정 일정에서 일찍 끝낸 회차가 되살아난다.
+- 다시 계산할 때는 상태와 상관없이 **가장 최근 기록**을 따른다. `routine_logs.dueDate`는 미루기 전 원래 예정일이다.
+  - `done`: `calculateNextDue(lastDoneDate: doneOn, dueDate: dueDate)`. `dueDate`를 빼면 고정 일정에서 일찍 끝낸 회차가 되살아난다.
+  - `skipped`: `calculateNextDueAfterSkip(dueDate: dueDate)`.
+  - `postponed`: 주기와 상관없는 수정이면 `nextDueDate`를 그대로 둔다. 주기를 바꿨으면 미루기는 버리고 그 앞의 `done`/`skipped` 기록(없으면 시작일)으로 계산한다.
 
 ## 7. 다음 예정일 계산 규칙 (`schedule.dart`)
 
