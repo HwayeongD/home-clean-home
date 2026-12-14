@@ -64,7 +64,7 @@
 |---|---|
 | `ScreenScaffold` | 위 영역(헤더 슬롯) + 흰 시트(본문 슬롯) + 하단 탭바. 모든 탭 화면의 뼈대 |
 | `AppTabBar` | 홈 · 루틴 · 꿀템 · 커뮤니티 · 마이. 활성은 `primary` + 굵게, 비활성은 `textSecondary`. 선 아이콘(stroke 2) |
-| `FilterChip` | 선택 시 `textPrimary` 배경 + 흰 글자, 미선택 `surfaceMuted`. 가로 스크롤 |
+| `AppFilterChip` | 선택 시 `textPrimary` 배경 + 흰 글자, 미선택 `surfaceMuted`. 가로 스크롤 |
 | `SegmentedControl` | `surfaceMuted` 트랙 안에 흰 알약. 선택 글자 `primary` 굵게 |
 | `RoutineRow` | 체크 원(26) + 제목/메타 + 오른쪽 보조 정보(시간, "할 때 됐어요", D-day). 스와이프로 미루기·건너뛰기 |
 | `CheckCircle` | 기본: `outline` 2px 테두리. 밀린 일: `danger` 테두리. 완료: `primary` 채움 + 흰 체크, 제목 취소선 + `textTertiary` |
@@ -77,7 +77,7 @@
 | `StoreButtons` | 쿠팡 · 네이버 · 오늘의집 3열, 높이 40, 모서리 12, `outline` 테두리. 아래 제휴 고지 문구 |
 | `Fab` | 56 원형 `primary`, + 아이콘. 커뮤니티는 "글쓰기" 확장형 |
 | `SearchField` | 44 높이 알약형 `surfaceMuted` |
-| `Stepper` | 32 원형 −/+ 버튼과 가운데 값 ("2주마다") |
+| `AppStepper` | 32 원형 −/+ 버튼과 가운데 값 ("2주마다") |
 
 ## Flutter 구현 가이드
 
@@ -93,4 +93,6 @@ lib/features/gallery/  # 컴포넌트 갤러리 화면 (개발용)
 
 - `ColorScheme.fromSeed`로 자동 생성하지 말고, `primary`, `surface`, `onSurface` 등을 토큰 값으로 직접 넣는다.
 - 색을 위젯에 하드코딩하지 않는다. 필요하면 `ThemeExtension`으로 라벤더·danger 같은 커스텀 토큰을 노출한다.
-- 폰트는 Noto Sans KR을 에셋으로 번들(오프라인·첫 실행 깜빡임 방지)하는 쪽을 권장.
+- 폰트는 Noto Sans KR 가변 폰트(`assets/fonts/NotoSansKR/NotoSansKR.ttf`)를 에셋으로 번들한다(오프라인·첫 실행 깜빡임 방지).
+- 가변 폰트는 `fontWeight`만으로 굵기가 바뀌지 않는다. `AppTypography`는 `fontVariations(wght)`를 함께 지정하고, 굵기를 바꿀 때는 `.weight()` 확장을 쓴다.
+- Material의 `FilterChip`·`Stepper`와 이름이 겹쳐서 우리 위젯은 `AppFilterChip`·`AppStepper`로 짓는다.

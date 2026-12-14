@@ -59,6 +59,22 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  assets:
+    - assets/fonts/NotoSansKR/OFL.txt
+
+  # 가변 폰트 한 파일을 굵기별로 등록한다(Flutter 가 wght 축을 맞춰준다).
+  fonts:
+    - family: NotoSansKR
+      fonts:
+        - asset: assets/fonts/NotoSansKR/NotoSansKR.ttf
+          weight: 400
+        - asset: assets/fonts/NotoSansKR/NotoSansKR.ttf
+          weight: 500
+        - asset: assets/fonts/NotoSansKR/NotoSansKR.ttf
+          weight: 700
+        - asset: assets/fonts/NotoSansKR/NotoSansKR.ttf
+          weight: 800
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg
