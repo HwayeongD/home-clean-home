@@ -103,7 +103,6 @@ void main() {
   });
 
   testWidgets('목록 시트: 현재 선택을 표시하고, 누른 항목을 돌려준다', (tester) async {
-    final handle = tester.ensureSemantics();
     final results = await _open<String>(
       tester,
       (c) => showOptionSheet(
@@ -114,11 +113,23 @@ void main() {
       ),
     );
     expect(find.byIcon(Icons.check), findsOneWidget);
-    expect(tester.getSemantics(find.text('거실')), isSemantics(isSelected: true));
+    // 화면 낭독기에도 "선택됨"으로 알려야 한다.
+    bool? isSelected(String label) =>
+        tester
+            .widget<Semantics>(
+              find
+                  .ancestor(
+                    of: find.text(label),
+                    matching: find.byType(Semantics),
+                  )
+                  .first,
+            )
+            .properties
+            .selected;
+    expect((isSelected('거실'), isSelected('주방')), (true, false));
 
     await _tapAndSettle(tester, find.text('주방'));
     expect(results, ['주방']);
-    handle.dispose();
   });
 
   testWidgets('가로 화면에서도 두 시트가 넘치지 않고, 긴 목록은 스크롤된다', (tester) async {
