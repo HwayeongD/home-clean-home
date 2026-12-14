@@ -13,6 +13,7 @@ class RoutineRow extends StatelessWidget {
     required this.title,
     this.meta,
     this.state = CheckState.todo,
+    this.leading,
     this.trailingText,
     this.trailing,
     this.onCheck,
@@ -24,6 +25,7 @@ class RoutineRow extends StatelessWidget {
   final String title;
   final String? meta;
   final CheckState state;
+  final Widget? leading; // 있으면 체크 원 대신 보인다(다가오는 일의 D-day 배지)
   final String? trailingText; // 예: "오전 9:00", "할 때 됐어요"
   final Widget? trailing; // 예: DdayBadge
   final VoidCallback? onCheck;
@@ -53,7 +55,10 @@ class RoutineRow extends StatelessWidget {
         ),
         child: Row(
           children: [
-            CheckCircle(state: state, onTap: onCheck, label: title),
+            if (leading case final w?)
+              SizedBox(width: AppSpacing.minTouch, child: Center(child: w))
+            else
+              CheckCircle(state: state, onTap: onCheck, label: title),
             const SizedBox(width: AppSpacing.xs),
             Expanded(
               child: Padding(
@@ -82,12 +87,12 @@ class RoutineRow extends StatelessWidget {
             if (trailingText case final t?)
               Text(
                 t,
-                style: AppTypography.caption.copyWith(
-                  color:
-                      state == CheckState.overdue
-                          ? AppColors.danger
-                          : AppColors.textSecondary,
-                ),
+                style:
+                    state == CheckState.overdue
+                        ? AppTypography.caption
+                            .copyWith(color: AppColors.danger)
+                            .weight(FontWeight.w700)
+                        : AppTypography.caption,
               ),
             if (trailing case final w?) w,
           ],

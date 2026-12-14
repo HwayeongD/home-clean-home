@@ -11,6 +11,8 @@ final homeTasksProvider = NotifierProvider<HomeTasks, List<RoutineTask>>(
   HomeTasks.new,
 );
 
+final spacesProvider = Provider<List<String>>((ref) => dummySpaces);
+
 /// 선택한 공간. null이면 전체.
 final spaceFilterProvider = NotifierProvider<SpaceFilter, String?>(
   SpaceFilter.new,

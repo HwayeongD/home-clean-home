@@ -1,0 +1,158 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:homecleanhome/features/home/home_providers.dart';
+import 'package:homecleanhome/features/home/home_screen.dart';
+import 'package:homecleanhome/theme/app_theme.dart';
+import 'package:homecleanhome/widgets/check_circle.dart';
+
+/// 2026-12-14 는 월요일.
+final today = DateTime(2026, 12, 14);
+
+Future<ProviderContainer> pumpHome(WidgetTester tester) async {
+  // 화면 문서의 기준 기기(390x844)보다 길게 잡아 모든 행이 한 번에 만들어지게 한다.
+  tester.view.physicalSize = const Size(390, 1600);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final container = ProviderContainer(
+    overrides: [todayProvider.overrideWithValue(today)],
+  );
+  addTearDown(container.dispose);
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp(theme: AppTheme.light, home: const HomeScreen()),
+    ),
+  );
+  return container;
+}
+
+Finder check(String title) => find.byWidgetPredicate(
+  (w) => w is CheckCircle && w.label == title,
+  description: 'CheckCircle($title)',
+);
+
+void main() {
+  testWidgets('날짜, 제목, 진행, 세 묶음과 오른쪽 보조 정보가 보인다', (tester) async {
+    await pumpHome(tester);
+
+    expect(find.text('12월 14일 월요일'), findsOneWidget);
+    expect(find.text('오늘 할 일 3개 남았어요'), findsOneWidget);
+    expect(find.text('4개 중 1개 완료'), findsOneWidget);
+    for (final title in ['할 때 된 일', '오늘', '다가오는 일']) {
+      expect(find.text(title), findsOneWidget);
+    }
+    expect(find.text('2일 지났어요'), findsOneWidget);
+    expect(find.text('오후 8:00'), findsOneWidget);
+    expect(find.text('오전 9:00'), findsOneWidget);
+    expect(find.text('D-3'), findsOneWidget);
+    expect(find.text('제품 보기'), findsOneWidget); // 소모품(정수기)만
+  });
+
+  testWidgets('체크하면 완료, 다시 누르면 취소. 다 끝내면 제목이 바뀐다', (tester) async {
+    await pumpHome(tester);
+
+    await tester.tap(check('냉장고 정리'));
+    await tester.pump();
+    expect(find.text('오늘 할 일 2개 남았어요'), findsOneWidget);
+    expect(find.text('2일 지났어요'), findsNothing);
+
+    await tester.tap(check('냉장고 정리'));
+    await tester.pump();
+    expect(find.text('오늘 할 일 3개 남았어요'), findsOneWidget);
+
+    for (final title in ['냉장고 정리', '몬스테라 물 주기', '욕실 배수구 청소']) {
+      await tester.tap(check(title));
+      await tester.pump();
+    }
+    expect(find.text('오늘 할 일을 다 했어요'), findsOneWidget);
+  });
+
+  testWidgets('왼쪽으로 밀면 미루기, 되돌리기', (tester) async {
+    await pumpHome(tester);
+
+    await tester.drag(find.text('냉장고 정리'), const Offset(-300, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('내일로 미뤘어요'), findsOneWidget);
+    expect(find.text('할 때 된 일'), findsNothing); // 빈 묶음은 제목까지 숨김
+    expect(find.text('오늘 할 일 2개 남았어요'), findsOneWidget);
+
+    await tester.tap(find.text('되돌리기'));
+    await tester.pumpAndSettle();
+    expect(find.text('할 때 된 일'), findsOneWidget);
+    expect(find.text('오늘 할 일 3개 남았어요'), findsOneWidget);
+  });
+
+  testWidgets('오른쪽으로 밀면 건너뛰기, 되돌리기', (tester) async {
+    await pumpHome(tester);
+
+    await tester.drag(find.text('냉장고 정리'), const Offset(300, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('건너뛰었어요'), findsOneWidget);
+    expect(find.text('3개 중 1개 완료'), findsOneWidget);
+
+    await tester.tap(find.text('되돌리기'));
+    await tester.pumpAndSettle();
+    expect(find.text('4개 중 1개 완료'), findsOneWidget);
+  });
+
+  testWidgets('체크한 행과 다가오는 일은 밀리지 않는다', (tester) async {
+    final container = await pumpHome(tester);
+    final before = container.read(homeTasksProvider);
+
+    for (final title in ['침구 세탁', '정수기 필터 교체']) {
+      await tester.drag(find.text(title).first, const Offset(-300, 0));
+      await tester.pumpAndSettle();
+    }
+
+    expect(container.read(homeTasksProvider), same(before));
+  });
+
+  testWidgets('없는 화면(행, 제품 보기, 추가)은 준비 중', (tester) async {
+    await pumpHome(tester);
+
+    for (final target in [
+      find.text('냉장고 정리'),
+      find.text('제품 보기'),
+      find.bySemanticsLabel('추가'),
+    ]) {
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+      expect(find.text('준비 중이에요'), findsOneWidget);
+    }
+  });
+
+  testWidgets('공간 칩은 목록만 거른다. 보여줄 것이 없으면 안내 문구', (tester) async {
+    final container = await pumpHome(tester);
+
+    await tester.tap(find.text('욕실').first);
+    await tester.pumpAndSettle();
+    expect(find.text('냉장고 정리'), findsNothing);
+    expect(find.text('욕실 배수구 청소'), findsOneWidget);
+    expect(find.text('오늘 할 일 3개 남았어요'), findsOneWidget);
+
+    // 욕실의 하나뿐인 태스크를 건너뛰면 다음은 2주 뒤라 보여줄 것이 없다.
+    container.read(homeTasksProvider.notifier).skip('drain#0');
+    await tester.pumpAndSettle();
+    expect(find.text('지금은 할 일이 없어요'), findsOneWidget);
+  });
+
+  testWidgets('처음부터 할 일이 없으면 진행 바를 숨긴다', (tester) async {
+    final container = await pumpHome(tester);
+    final tasks = container.read(homeTasksProvider.notifier);
+    final list = container.read(homeListProvider);
+    for (final t in [...list.overdue, ...list.today]) {
+      if (t.doneOn == null) {
+        tasks.postpone(t.id);
+      } else {
+        tasks.toggleDone(t.id); // 오늘 완료해 둔 것은 취소한 뒤 미룬다
+        tasks.postpone(t.id);
+      }
+    }
+    await tester.pumpAndSettle();
+
+    expect(find.text('오늘은 할 일이 없어요'), findsOneWidget);
+    expect(find.textContaining('완료'), findsNothing);
+  });
+}
