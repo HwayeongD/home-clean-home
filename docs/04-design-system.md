@@ -74,7 +74,7 @@
 | `ProgressSummary` | 8px 진행 바(`lavenderTrack` 트랙, `primary` 채움) + "5개 중 2개 완료" / "12일 연속 달성 중"(`lavenderText`) |
 | `PrimaryButton` | 높이 54, 모서리 16, `primary` 배경 |
 | `OutlinePillButton` | `lavenderBorder` 테두리, `primary` 12/700 글자 ("필터 보기", "+ 루틴으로 추가") |
-| `StoreButtons` | 쿠팡 · 네이버 · 오늘의집 3열, 높이 40, 모서리 12, `outline` 테두리. 아래 제휴 고지 문구 |
+| `StoreButtons` | 쿠팡 · 네이버 · 오늘의집 3열, 높이 40, 모서리 12, `outline` 테두리. **위**에 제휴 고지 문구(확정 표현, 02-features 참고) |
 | `Fab` | 56 원형 `primary`, + 아이콘. 커뮤니티는 "글쓰기" 확장형 |
 | `SearchField` | 44 높이 알약형 `surfaceMuted` |
 | `AppStepper` | 32 원형 −/+ 버튼과 가운데 값 ("2주마다") |
