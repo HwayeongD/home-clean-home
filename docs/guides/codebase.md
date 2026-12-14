@@ -77,6 +77,7 @@
 
 | 패키지 | 용도 | 들어오는 시점 |
 |---|---|---|
+| `material_ui` | Material 위젯(Flutter 3.50부터 `flutter create` 기본 포함, `package:material_ui/material_ui.dart`로 import) | 1단계 |
 | `flutter_riverpod` | 상태관리 | 1단계 |
 | `go_router` | 라우팅 | 1단계 |
 | `intl` | 날짜 표시("12월 3일 수요일") | 2단계 |

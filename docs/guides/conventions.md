@@ -109,6 +109,9 @@ linter:
 analyzer:
   exclude:
     - "**/*.g.dart"
+    - build/**
+    - android/**
+    - ios/**
 ```
 
 ## 7. 비밀 정보 (공개 저장소)
