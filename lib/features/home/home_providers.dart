@@ -83,6 +83,23 @@ class HomeTasks extends Notifier<List<RoutineTask>> {
     return () => _restore(task);
   }
 
+  /// 새 루틴과 첫 태스크(예정일 = 시작일)를 넣는다. [routine]의 id는 목록에 없는 값이어야 한다.
+  void addRoutine(Routine routine) {
+    if (state.any((t) => t.routine.id == routine.id)) {
+      throw ArgumentError.value(routine.id, 'routine.id', '이미 있는 루틴');
+    }
+    final first = dateOnly(routine.startDate);
+    state = [
+      ...state,
+      RoutineTask(
+        id: '${routine.id}#0',
+        routine: routine,
+        scheduledDate: first,
+        dueDate: first,
+      ),
+    ];
+  }
+
   RoutineTask _find(String id) => state.firstWhere((t) => t.id == id);
 
   /// [closed]로 바꾸고 다음 태스크를 연다.

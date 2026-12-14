@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:homecleanhome/features/home/home_list.dart';
 import 'package:homecleanhome/features/home/home_providers.dart';
+import 'package:homecleanhome/features/routine/schedule.dart';
 
 /// 2026-12-14 는 월요일.
 final today = DateTime(2026, 12, 14);
@@ -169,5 +170,77 @@ void main() {
     final list = buildHomeList([due(1), due(7), due(8)], today);
 
     expect([for (final t in list.upcoming) t.id], ['1', '7']);
+  });
+
+  group('루틴 추가', () {
+    Routine routine(String id, DateTime start) => Routine(
+      id: id,
+      title: '새 루틴 $id',
+      space: '욕실',
+      category: RoutineCategory.cleaning,
+      ruleType: RuleType.everyNWeeks,
+      ruleInterval: 2,
+      startDate: start,
+      notifyTime: const Duration(hours: 9),
+    );
+
+    test('시작일이 오늘이면 오늘 묶음에 들어가고 남은 개수가 는다', () {
+      final c = container();
+      c.read(homeTasksProvider.notifier).addRoutine(routine('a', today));
+      final list = c.read(homeListProvider);
+
+      expect(titles(list.today), contains('새 루틴 a'));
+      expect((list.doneCount, list.totalCount), (1, 5));
+    });
+
+    test('시작일이 3일 뒤면 다가오는 일, 8일 뒤면 홈에 안 보인다', () {
+      final c = container();
+      final tasks = c.read(homeTasksProvider.notifier);
+      tasks.addRoutine(routine('a', DateTime(2026, 12, 17)));
+      tasks.addRoutine(routine('b', DateTime(2026, 12, 22)));
+      final list = c.read(homeListProvider);
+
+      expect(titles(list.upcoming), contains('새 루틴 a'));
+      expect(
+        titles([...list.overdue, ...list.today, ...list.upcoming]),
+        isNot(contains('새 루틴 b')),
+      );
+      expect(list.totalCount, 4);
+    });
+
+    test('첫 태스크 날짜는 시각을 버린 시작일', () {
+      final c = container();
+      c
+          .read(homeTasksProvider.notifier)
+          .addRoutine(routine('a', DateTime(2026, 12, 14, 18, 30)));
+      final task = c.read(homeTasksProvider).last;
+
+      expect(
+        (task.id, task.scheduledDate, task.dueDate, task.status),
+        ('a#0', today, today, TaskStatus.pending),
+      );
+    });
+
+    test('추가한 루틴을 체크하면 주기만큼 뒤에 다음 회차가 열린다', () {
+      final c = container();
+      final tasks = c.read(homeTasksProvider.notifier);
+      tasks.addRoutine(routine('a', today));
+      tasks.toggleDone('a#0');
+
+      final next = c.read(homeTasksProvider).last;
+      expect((next.id, next.dueDate), ('a#1', DateTime(2026, 12, 28)));
+    });
+
+    test('이미 있는 id면 넣지 않고 오류', () {
+      final c = container();
+      final tasks = c.read(homeTasksProvider.notifier);
+      final before = c.read(homeTasksProvider).length;
+
+      expect(
+        () => tasks.addRoutine(routine('fridge', today)),
+        throwsArgumentError,
+      );
+      expect(c.read(homeTasksProvider).length, before);
+    });
   });
 }
