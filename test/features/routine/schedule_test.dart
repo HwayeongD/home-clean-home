@@ -295,6 +295,18 @@ void main() {
       }
     });
 
+    test('매주: 시작일 당일이 지정 요일이면 이전 완료는 당일, 당일 완료는 다음 주', () {
+      // 시작 2026-01-01(목), 목요일 규칙
+      DateTime next(DateTime done) => calculateNextDue(
+        ruleType: RuleType.weekly,
+        ruleWeekdays: [DateTime.thursday],
+        startDate: start,
+        lastDoneDate: done,
+      );
+      expect(next(d(2025, 12, 25)), d(2026, 1, 1));
+      expect(next(d(2026, 1, 1)), d(2026, 1, 8));
+    });
+
     test('시작일보다 앞선 날짜로 완료해도 예정일은 시작일 이후', () {
       final r = calculateNextDue(
         ruleType: RuleType.everyNDays,
