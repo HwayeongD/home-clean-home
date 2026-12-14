@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 // 임시 화면: 탭마다 제목만 보인다. 실제 화면은 이후 이슈에서 교체한다.
@@ -24,35 +25,38 @@ const _tabs = [
   (path: '/my', label: '마이', icon: Icons.person_outline, soon: false),
 ];
 
-final router = GoRouter(
-  initialLocation: '/home',
-  routes: [
-    StatefulShellRoute.indexedStack(
-      builder:
-          (context, state, shell) => Scaffold(
-            body: shell,
-            bottomNavigationBar: NavigationBar(
-              selectedIndex: shell.currentIndex,
-              onDestinationSelected: shell.goBranch,
-              destinations: [
-                for (final t in _tabs)
-                  NavigationDestination(icon: Icon(t.icon), label: t.label),
+// Provider로 만들어 ProviderScope마다 새 라우터가 생기게 한다(테스트끼리 탭 상태가 섞이지 않음).
+final routerProvider = Provider<GoRouter>((ref) {
+  return GoRouter(
+    initialLocation: '/home',
+    routes: [
+      StatefulShellRoute.indexedStack(
+        builder:
+            (context, state, shell) => Scaffold(
+              body: shell,
+              bottomNavigationBar: NavigationBar(
+                selectedIndex: shell.currentIndex,
+                onDestinationSelected: shell.goBranch,
+                destinations: [
+                  for (final t in _tabs)
+                    NavigationDestination(icon: Icon(t.icon), label: t.label),
+                ],
+              ),
+            ),
+        branches: [
+          for (final t in _tabs)
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: t.path,
+                  builder:
+                      (context, state) =>
+                          _TabPlaceholder(t.label, isComingSoon: t.soon),
+                ),
               ],
             ),
-          ),
-      branches: [
-        for (final t in _tabs)
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: t.path,
-                builder:
-                    (context, state) =>
-                        _TabPlaceholder(t.label, isComingSoon: t.soon),
-              ),
-            ],
-          ),
-      ],
-    ),
-  ],
-);
+        ],
+      ),
+    ],
+  );
+});
