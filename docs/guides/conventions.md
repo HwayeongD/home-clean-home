@@ -33,7 +33,7 @@
 |---|---|
 | 루틴 | `routine` |
 | 공간 | `space` |
-| 완료 기록 | `routineLog` |
+| 태스크(루틴의 한 회차) | `routineTask` |
 | 다음 예정일 | `nextDueDate` |
 | 할 때 된 일 | `due` (지난 것 포함 표시는 `overdueDays`) |
 | 미루기 / 건너뛰기 | `postpone` / `skip` |
