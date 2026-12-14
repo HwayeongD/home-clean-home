@@ -37,5 +37,8 @@ void main() {
     );
 
     expect(tester.takeException(), isNull);
+    // 탭 글자는 1.5배까지만 커져서 "커뮤니티"가 한 줄로 남는다.
+    final label = tester.getSize(find.text('커뮤니티'));
+    expect(label.width, greaterThan(label.height * 2));
   });
 }

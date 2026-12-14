@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:homecleanhome/features/home/home_providers.dart';
 import 'package:homecleanhome/features/home/home_screen.dart';
+import 'package:homecleanhome/theme/app_spacing.dart';
 import 'package:homecleanhome/theme/app_theme.dart';
 import 'package:homecleanhome/widgets/check_circle.dart';
 
@@ -182,5 +183,34 @@ void main() {
 
     final size = tester.getSize(find.text('D-3'));
     expect(size.width, greaterThan(size.height));
+  });
+
+  testWidgets('글자가 아주 크면 오른쪽 정보가 제목 아래로 가고, 버튼 글자가 잘리지 않는다', (tester) async {
+    await pumpHome(tester, size: const Size(375, 2400), textScale: 3.12);
+
+    expect(tester.takeException(), isNull);
+    final title = tester.getRect(find.text('냉장고 정리'));
+    final late = tester.getRect(find.text('2일 지났어요'));
+    expect(title.width, greaterThan(200));
+    expect(late.top, greaterThanOrEqualTo(title.bottom));
+
+    final label = tester.getRect(find.text('제품 보기'));
+    final pill = tester.getRect(
+      find
+          .ancestor(of: find.text('제품 보기'), matching: find.byType(Container))
+          .first,
+    );
+    expect(label.height, lessThanOrEqualTo(pill.height));
+  });
+
+  testWidgets('글자가 아주 커도 공간 칩 글자가 잘리지 않는다', (tester) async {
+    await pumpHome(tester, size: const Size(375, 2400), textScale: 3.12);
+
+    final label = find.text('욕실').first;
+    final chip = tester.getRect(
+      find.ancestor(of: label, matching: find.byType(Container)).first,
+    );
+    // 고정 높이면 글자 상자까지 눌려서, 칩이 실제로 커졌는지를 본다.
+    expect(chip.height, greaterThan(AppSpacing.chipHeight));
   });
 }

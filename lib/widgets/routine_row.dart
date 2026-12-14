@@ -41,6 +41,21 @@ class RoutineRow extends StatelessWidget {
       'RoutineRow with onSkip/onPostpone needs a key',
     );
     final done = state == CheckState.done;
+    // 글자가 크면 오른쪽 정보가 제목 자리를 뺏으므로 제목 아래로 내린다.
+    final isLargeText = MediaQuery.textScalerOf(context).scale(1) > 1.5;
+    final extras = <Widget>[
+      if (trailingText case final t?)
+        Text(
+          t,
+          style:
+              state == CheckState.overdue
+                  ? AppTypography.caption
+                      .copyWith(color: AppColors.danger)
+                      .weight(FontWeight.w700)
+                  : AppTypography.caption,
+        ),
+      if (trailing case final w?) w,
+    ];
     final row = GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
@@ -86,21 +101,12 @@ class RoutineRow extends StatelessWidget {
                     ),
                     if (meta case final m?)
                       Text(m, style: AppTypography.caption),
+                    if (isLargeText) ...extras,
                   ],
                 ),
               ),
             ),
-            if (trailingText case final t?)
-              Text(
-                t,
-                style:
-                    state == CheckState.overdue
-                        ? AppTypography.caption
-                            .copyWith(color: AppColors.danger)
-                            .weight(FontWeight.w700)
-                        : AppTypography.caption,
-              ),
-            if (trailing case final w?) w,
+            if (!isLargeText) ...extras,
           ],
         ),
       ),

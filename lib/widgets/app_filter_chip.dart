@@ -25,23 +25,31 @@ class AppFilterChip extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        // 눈에 보이는 칩은 chipHeight, 터치 영역은 최소 44.
-        child: SizedBox(
-          height: AppSpacing.minTouch,
+        // 눈에 보이는 칩은 chipHeight, 터치 영역은 최소 44. 글자가 커지면 함께 커진다.
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: AppSpacing.minTouch),
           child: Center(
+            widthFactor: 1,
+            heightFactor: 1,
             child: Container(
-              height: AppSpacing.chipHeight,
-              alignment: Alignment.center,
+              constraints: const BoxConstraints(
+                minHeight: AppSpacing.chipHeight,
+              ),
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
               decoration: BoxDecoration(
                 color:
                     selected ? AppColors.textPrimary : AppColors.surfaceMuted,
                 borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
               ),
-              child: Text(
-                label,
-                style: AppTypography.label.copyWith(
-                  color: selected ? AppColors.onPrimary : AppColors.textPrimary,
+              child: Center(
+                widthFactor: 1,
+                heightFactor: 1,
+                child: Text(
+                  label,
+                  style: AppTypography.label.copyWith(
+                    color:
+                        selected ? AppColors.onPrimary : AppColors.textPrimary,
+                  ),
                 ),
               ),
             ),
