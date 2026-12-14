@@ -17,39 +17,38 @@ Future<String?> showOptionSheet(
     useSafeArea: true,
     // 스크롤한 행이 둥근 모서리 밖으로 나오지 않게.
     clipBehavior: Clip.antiAlias,
-    builder:
-        (context) => SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.screenPadding,
-                  AppSpacing.xl,
-                  AppSpacing.screenPadding,
-                  AppSpacing.sm,
-                ),
-                child: Text(title, style: AppTypography.title),
-              ),
-              // 항목이 많으면 시트 안에서 스크롤.
-              Flexible(
-                child: ListView(
-                  shrinkWrap: true,
-                  padding: EdgeInsets.zero,
-                  children: [
-                    for (final option in options)
-                      _OptionRow(
-                        label: option,
-                        isSelected: option == selected,
-                        onTap: () => Navigator.pop(context, option),
-                      ),
-                  ],
-                ),
-              ),
-            ],
+    builder: (context) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.screenPadding,
+              AppSpacing.xl,
+              AppSpacing.screenPadding,
+              AppSpacing.sm,
+            ),
+            child: Text(title, style: AppTypography.title),
           ),
-        ),
+          // 항목이 많으면 시트 안에서 스크롤.
+          Flexible(
+            child: ListView(
+              shrinkWrap: true,
+              padding: EdgeInsets.zero,
+              children: [
+                for (final option in options)
+                  _OptionRow(
+                    label: option,
+                    isSelected: option == selected,
+                    onTap: () => Navigator.pop(context, option),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
   );
 }
 
@@ -86,12 +85,11 @@ class _OptionRow extends StatelessWidget {
               Expanded(
                 child: Text(
                   label,
-                  style:
-                      isSelected
-                          ? AppTypography.body
-                              .copyWith(color: AppColors.primary)
-                              .weight(FontWeight.w700)
-                          : AppTypography.body,
+                  style: isSelected
+                      ? AppTypography.body
+                            .copyWith(color: AppColors.primary)
+                            .weight(FontWeight.w700)
+                      : AppTypography.body,
                 ),
               ),
               if (isSelected)

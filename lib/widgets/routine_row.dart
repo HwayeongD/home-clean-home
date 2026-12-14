@@ -47,12 +47,11 @@ class RoutineRow extends StatelessWidget {
       if (trailingText case final t?)
         Text(
           t,
-          style:
-              state == CheckState.overdue
-                  ? AppTypography.caption
-                      .copyWith(color: AppColors.danger)
-                      .weight(FontWeight.w700)
-                  : AppTypography.caption,
+          style: state == CheckState.overdue
+              ? AppTypography.caption
+                    .copyWith(color: AppColors.danger)
+                    .weight(FontWeight.w700)
+              : AppTypography.caption,
         ),
       if (trailing case final w?) w,
     ];
@@ -92,10 +91,9 @@ class RoutineRow extends StatelessWidget {
                     Text(
                       title,
                       style: AppTypography.body.copyWith(
-                        color:
-                            done
-                                ? AppColors.textTertiary
-                                : AppColors.textPrimary,
+                        color: done
+                            ? AppColors.textTertiary
+                            : AppColors.textPrimary,
                         decoration: done ? TextDecoration.lineThrough : null,
                       ),
                     ),
@@ -116,12 +114,11 @@ class RoutineRow extends StatelessWidget {
     return Dismissible(
       // 위 assert가 개발 중에 잡는다. 릴리스에서 키가 없어도 죽지 않게 하는 안전망.
       key: key ?? UniqueKey(),
-      direction:
-          onPostpone != null && onSkip != null
-              ? DismissDirection.horizontal
-              : onSkip != null
-              ? DismissDirection.startToEnd
-              : DismissDirection.endToStart,
+      direction: onPostpone != null && onSkip != null
+          ? DismissDirection.horizontal
+          : onSkip != null
+          ? DismissDirection.startToEnd
+          : DismissDirection.endToStart,
       background: const _SwipeLabel('건너뛰기', Alignment.centerLeft),
       secondaryBackground: const _SwipeLabel('내일로 미루기', Alignment.centerRight),
       // 목록에서 지우지 않고 콜백만 부른다(실제 처리는 화면/Provider 몫).

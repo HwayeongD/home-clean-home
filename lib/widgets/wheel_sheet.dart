@@ -62,41 +62,40 @@ Future<DateTime?> _showWheelSheet(
     // 가로 화면에서도 휠이 잘리지 않게 기본 높이 제한(화면의 9/16)을 푼다.
     isScrollControlled: true,
     useSafeArea: true,
-    builder:
-        (context) => SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Align(
-                alignment: Alignment.centerRight,
-                child: _DoneButton(() => Navigator.pop(context, value)),
-              ),
-              Flexible(
-                child: SizedBox(
-                  height: AppSpacing.wheelHeight,
-                  child: CupertinoTheme(
-                    data: CupertinoThemeData(
-                      textTheme: CupertinoTextThemeData(
-                        dateTimePickerTextStyle: AppTypography.title.weight(
-                          FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                    child: CupertinoDatePicker(
-                      mode: mode,
-                      initialDateTime: initial,
-                      minimumDate: min,
-                      maximumDate: max,
-                      minuteInterval: _minuteStep,
-                      backgroundColor: AppColors.surface,
-                      onDateTimeChanged: (v) => value = v,
+    builder: (context) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Align(
+            alignment: Alignment.centerRight,
+            child: _DoneButton(() => Navigator.pop(context, value)),
+          ),
+          Flexible(
+            child: SizedBox(
+              height: AppSpacing.wheelHeight,
+              child: CupertinoTheme(
+                data: CupertinoThemeData(
+                  textTheme: CupertinoTextThemeData(
+                    dateTimePickerTextStyle: AppTypography.title.weight(
+                      FontWeight.w500,
                     ),
                   ),
                 ),
+                child: CupertinoDatePicker(
+                  mode: mode,
+                  initialDateTime: initial,
+                  minimumDate: min,
+                  maximumDate: max,
+                  minuteInterval: _minuteStep,
+                  backgroundColor: AppColors.surface,
+                  onDateTimeChanged: (v) => value = v,
+                ),
               ),
-            ],
+            ),
           ),
-        ),
+        ],
+      ),
+    ),
   );
 }
 

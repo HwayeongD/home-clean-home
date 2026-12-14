@@ -16,12 +16,11 @@ DateTime _addMonths(DateTime d, int n) {
   return DateTime(first.year, first.month, d.day < lastDay ? d.day : lastDay);
 }
 
-int _daysBetween(DateTime a, DateTime b) =>
-    DateTime.utc(
-      b.year,
-      b.month,
-      b.day,
-    ).difference(DateTime.utc(a.year, a.month, a.day)).inDays;
+int _daysBetween(DateTime a, DateTime b) => DateTime.utc(
+  b.year,
+  b.month,
+  b.day,
+).difference(DateTime.utc(a.year, a.month, a.day)).inDays;
 
 /// 다음 태스크의 예정일. 루틴마다 열린 태스크는 1개이고, 닫으면 이 함수로 다음 것을 만든다.
 /// [closed]는 마지막으로 닫은 태스크의 원래 예정일(scheduled)과 완료일(done). 없으면 첫 태스크라 [startDate].

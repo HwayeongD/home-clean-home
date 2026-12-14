@@ -49,19 +49,17 @@ abstract final class AppTheme {
     switchTheme: SwitchThemeData(
       thumbColor: const WidgetStatePropertyAll(AppColors.surface),
       trackColor: WidgetStateProperty.resolveWith(
-        (s) =>
-            s.contains(WidgetState.selected)
-                ? AppColors.primary
-                : AppColors.outline,
+        (s) => s.contains(WidgetState.selected)
+            ? AppColors.primary
+            : AppColors.outline,
       ),
       trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
     ),
     checkboxTheme: CheckboxThemeData(
       fillColor: WidgetStateProperty.resolveWith(
-        (s) =>
-            s.contains(WidgetState.selected)
-                ? AppColors.primary
-                : Colors.transparent,
+        (s) => s.contains(WidgetState.selected)
+            ? AppColors.primary
+            : Colors.transparent,
       ),
       checkColor: const WidgetStatePropertyAll(AppColors.onPrimary),
       side: const BorderSide(color: AppColors.outline, width: 2),

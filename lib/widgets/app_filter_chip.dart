@@ -37,8 +37,9 @@ class AppFilterChip extends StatelessWidget {
               ),
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
               decoration: BoxDecoration(
-                color:
-                    selected ? AppColors.textPrimary : AppColors.surfaceMuted,
+                color: selected
+                    ? AppColors.textPrimary
+                    : AppColors.surfaceMuted,
                 borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
               ),
               child: Center(
@@ -47,8 +48,9 @@ class AppFilterChip extends StatelessWidget {
                 child: Text(
                   label,
                   style: AppTypography.label.copyWith(
-                    color:
-                        selected ? AppColors.onPrimary : AppColors.textPrimary,
+                    color: selected
+                        ? AppColors.onPrimary
+                        : AppColors.textPrimary,
                   ),
                 ),
               ),

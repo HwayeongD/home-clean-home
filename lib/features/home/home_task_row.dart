@@ -34,13 +34,12 @@ class HomeTaskRow extends ConsumerWidget {
         title: routine.title,
         meta: meta,
         leading: DdayBadge('D-${overdueDays(today, task.dueDate)}'),
-        trailing:
-            routine.category == RoutineCategory.supply
-                ? OutlinePillButton(
-                  label: '제품 보기',
-                  onPressed: () => showComingSoon(context),
-                )
-                : null,
+        trailing: routine.category == RoutineCategory.supply
+            ? OutlinePillButton(
+                label: '제품 보기',
+                onPressed: () => showComingSoon(context),
+              )
+            : null,
         onTap: () => showComingSoon(context),
       );
     }
@@ -67,20 +66,18 @@ class HomeTaskRow extends ConsumerWidget {
       key: ValueKey('row-${task.id}'),
       title: routine.title,
       meta: meta,
-      state:
-          isDone
-              ? CheckState.done
-              : late > 0
-              ? CheckState.overdue
-              : CheckState.todo,
-      trailingText:
-          isDone
-              ? null
-              : late > 0
-              ? '$late일 지났어요'
-              : routine.notifyEnabled
-              ? _timeLabel(routine.notifyTime)
-              : null,
+      state: isDone
+          ? CheckState.done
+          : late > 0
+          ? CheckState.overdue
+          : CheckState.todo,
+      trailingText: isDone
+          ? null
+          : late > 0
+          ? '$late일 지났어요'
+          : routine.notifyEnabled
+          ? _timeLabel(routine.notifyTime)
+          : null,
       onCheck: () => tasks.toggleDone(task.id),
       onTap: () => showComingSoon(context),
       onPostpone: isDone ? null : () => swipe(tasks.postpone, '내일로 미뤘어요'),
