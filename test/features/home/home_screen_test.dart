@@ -240,4 +240,17 @@ void main() {
 
     expect(find.text('12월 14일 월요일').hitTestable(), findsOneWidget);
   });
+
+  testWidgets('세로 → 가로 → 세로로 돌려도 오류가 없다', (tester) async {
+    await pumpHome(tester, size: const Size(390, 844));
+    await tester.drag(find.byType(ListView), const Offset(0, -100));
+    await tester.pumpAndSettle();
+
+    for (final size in const [Size(844, 390), Size(390, 844)]) {
+      tester.view.physicalSize = size;
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: '$size');
+      expect(find.byType(ListView), findsOneWidget);
+    }
+  });
 }

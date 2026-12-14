@@ -23,9 +23,8 @@ class ScreenScaffold extends StatefulWidget {
 }
 
 class _ScreenScaffoldState extends State<ScreenScaffold> {
-  // 키보드·회전으로 배치가 바뀌어도 입력창의 내용과 포커스가 유지되게 한다.
+  // 키보드·회전으로 위 영역이 옮겨져도 입력창의 내용과 포커스가 유지되게 한다.
   final _topKey = GlobalKey();
-  final _sheetKey = GlobalKey();
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +43,6 @@ class _ScreenScaffoldState extends State<ScreenScaffold> {
       ),
     );
     final sheet = DecoratedBox(
-      key: _sheetKey,
       decoration: const BoxDecoration(
         color: AppColors.surface,
         border: Border(top: BorderSide(color: AppColors.border)),
@@ -70,18 +68,25 @@ class _ScreenScaffoldState extends State<ScreenScaffold> {
         bottom: widget.bottomBar == null,
         child: LayoutBuilder(
           builder: (context, constraints) {
-            if (constraints.maxHeight <
-                AppSpacing.shortScreenHeight * textScale) {
-              // 가로·분할 화면: 위 영역이 목록과 함께 올라간다.
-              return NestedScrollView(
-                headerSliverBuilder:
-                    (context, _) => [SliverToBoxAdapter(child: top)],
-                body: sheet,
-              );
-            }
+            // 가로·분할·키보드로 낮아지면 위 영역이 목록과 함께 올라간다.
+            final isShort =
+                constraints.maxHeight <
+                AppSpacing.shortScreenHeight * textScale;
+            // 본문은 항상 같은 자리에 둔다. 스크롤 목록을 다른 스크롤 구조로 옮기면 오류가 난다.
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [top, Expanded(child: sheet)],
+              children: [
+                if (isShort) const SizedBox.shrink() else top,
+                Expanded(
+                  child: NestedScrollView(
+                    headerSliverBuilder:
+                        (context, _) => [
+                          if (isShort) SliverToBoxAdapter(child: top),
+                        ],
+                    body: sheet,
+                  ),
+                ),
+              ],
             );
           },
         ),
