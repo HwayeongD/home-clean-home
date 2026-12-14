@@ -20,8 +20,7 @@ class SegmentedControl extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: AppSpacing.segmentedHeight,
-      padding: const EdgeInsets.all(AppSpacing.xs),
+      height: AppSpacing.minTouch,
       decoration: BoxDecoration(
         color: AppColors.surfaceMuted,
         borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
@@ -37,6 +36,7 @@ class SegmentedControl extends StatelessWidget {
                   behavior: HitTestBehavior.opaque,
                   onTap: () => onChanged(i),
                   child: Container(
+                    margin: const EdgeInsets.all(AppSpacing.xs),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color:

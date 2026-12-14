@@ -19,7 +19,6 @@ abstract final class AppSpacing {
   static const double minTouch = 44;
   static const double fab = 56;
   static const double primaryButtonHeight = 54;
-  static const double inputHeight = 46;
   static const double searchHeight = 44;
   static const double tabBarHeight = 76;
   static const double storeButtonHeight = 40;
@@ -29,7 +28,6 @@ abstract final class AppSpacing {
   static const double progressBar = 8;
   static const double iconSize = 24;
   static const double chipHeight = 34;
-  static const double segmentedHeight = 40;
   static const double outlineButtonHeight = 32;
 
   static const double hairline = 1;

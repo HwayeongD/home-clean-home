@@ -33,17 +33,23 @@ class StoreButtons extends StatelessWidget {
                   button: true,
                   child: GestureDetector(
                     onTap: () => onTap?.call(s),
-                    child: Container(
-                      height: AppSpacing.storeButtonHeight,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(
-                          AppSpacing.radiusInput,
+                    behavior: HitTestBehavior.opaque,
+                    child: SizedBox(
+                      height: AppSpacing.minTouch,
+                      child: Center(
+                        child: Container(
+                          height: AppSpacing.storeButtonHeight,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: AppColors.surface,
+                            borderRadius: BorderRadius.circular(
+                              AppSpacing.radiusInput,
+                            ),
+                            border: Border.all(color: AppColors.outline),
+                          ),
+                          child: Text(s.label, style: AppTypography.label),
                         ),
-                        border: Border.all(color: AppColors.outline),
                       ),
-                      child: Text(s.label, style: AppTypography.label),
                     ),
                   ),
                 ),

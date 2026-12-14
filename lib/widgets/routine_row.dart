@@ -92,7 +92,8 @@ class RoutineRow extends StatelessWidget {
     if (onPostpone == null && onSkip == null) return row;
 
     return Dismissible(
-      key: ValueKey('$title/$meta'),
+      // 목록에서 쓸 때는 RoutineRow(key: ValueKey(routine.id))처럼 id 키를 준다.
+      key: key ?? ValueKey(title),
       direction:
           onPostpone != null && onSkip != null
               ? DismissDirection.horizontal
