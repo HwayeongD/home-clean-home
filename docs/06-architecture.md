@@ -58,26 +58,27 @@
 | 테이블 | 컬럼 |
 |---|---|
 | `spaces` | id, name, icon, sortOrder |
-| `routines` | id, spaceId, name, category(`cleaning`/`supply`/`plant`/`etc`), ruleType(`daily`/`weekly`/`everyNDays`/`everyNWeeks`/`everyNMonths`), ruleInterval, ruleWeekdays, startDate, fixedSchedule(bool), notifyEnabled, notifyTime, notifyAdvanceDays, memo, photoPath, purchaseUrl, nextDueDate |
-| `routine_logs` | id, routineId, doneOn(날짜), status(`done`/`skipped`/`postponed`), dueDate(그 회차의 원래 예정일) |
+| `routines` | id, spaceId, name, category(`cleaning`/`supply`/`plant`/`etc`), ruleType(`daily`/`weekly`/`everyNDays`/`everyNWeeks`/`everyNMonths`), ruleInterval, ruleWeekdays, startDate, fixedSchedule(bool), notifyEnabled, notifyTime, notifyAdvanceDays, memo, photoPath, purchaseUrl |
+| `routine_tasks` | id, routineId, scheduledDate(원래 예정일), dueDate(미루면 바뀌는 날짜), status(`pending`/`done`/`skipped`), doneOn, createdAt |
 | `settings` | key, value (방해금지 시간, 집 형태, 온보딩 완료 여부 등) |
 
 - MVP는 집이 하나뿐이라 `homes` 테이블은 만들지 않는다(가족 공유 때 추가).
 - 템플릿은 DB가 아니라 Dart 상수 목록(`presets.dart`)으로 둔다.
-- `nextDueDate`는 완료·수정할 때마다 `schedule.dart`로 다시 계산해서 저장(목록 정렬용).
-- 다시 계산할 때는 상태와 상관없이 **가장 최근 기록**을 따른다. `routine_logs.dueDate`는 미루기 전 원래 예정일이다.
-  - `done`: `calculateNextDue(lastDoneDate: doneOn, dueDate: dueDate)`. `dueDate`를 빼면 고정 일정에서 일찍 끝낸 회차가 되살아난다.
-  - `skipped`: `calculateNextDueAfterSkip(dueDate: dueDate)`.
-  - `postponed`: 주기와 상관없는 수정이면 `nextDueDate`를 그대로 둔다. 주기를 바꿨으면 미루기는 버리고 그 앞의 `done`/`skipped` 기록(없으면 시작일)으로 계산한다.
+- 루틴마다 `pending` 태스크는 **항상 1개**다. 루틴을 만들면 시작일로 첫 태스크를 만들고, 완료·건너뛰기로 닫으면 다음 태스크를 만든다. 밀려도 태스크가 쌓이지 않는다.
+- 다음 예정일(`nextDueDate`) = 열린 태스크의 `dueDate`. `routines`에 따로 저장하지 않는다.
+- 시작일·주기·고정 일정을 바꾸면 열린 태스크의 `scheduledDate`·`dueDate`를 마지막으로 만든 닫힌 태스크 기준으로 다시 계산한다(없으면 시작일). 그 밖의 수정은 태스크를 건드리지 않는다.
 
 ## 7. 다음 예정일 계산 규칙 (`schedule.dart`)
 
-- **기본(완료 기준)**: 마지막 완료일 + 주기. 기록이 없으면 시작일. 지난 날짜로 완료하면 그 날짜 기준.
-- **고정 일정**(설정에서 켤 때): 시작일부터 주기 간격 날짜 중, 마지막 완료일 이후 첫 날짜. 예정일보다 일찍 끝내면 그 회차는 끝낸 것으로 보고 예정일 이후 첫 날짜.
-- **매주 N요일**: 마지막 완료일 다음 날부터 가장 가까운 지정 요일.
+열린 태스크를 닫을 때 그 태스크의 `scheduledDate`와 `doneOn`으로 다음 태스크의 날짜를 계산한다.
+
+- **첫 태스크**: 시작일.
+- **기본(완료 기준)**: `doneOn` + 주기. 지난 날짜로 완료하면 그 날짜 기준.
+- **고정 일정**(설정에서 켤 때): 시작일부터 주기 간격 날짜 중, `scheduledDate`와 `doneOn` 중 늦은 날 이후 첫 날짜. 일찍 끝내도 그 태스크가 끝난 것이다.
+- **매주 N요일**: `scheduledDate`와 `doneOn` 중 늦은 날 다음 날부터 가장 가까운 지정 요일.
 - **N개월마다**: 말일 보정(1월 31일 + 1개월 = 2월 28일).
-- **내일로 미루기**: 이번 회차만. 예정일과 오늘 중 늦은 날 +1일(밀린 일도 내일이 됨).
-- **건너뛰기**: 완료처럼 다음 회차로 넘어가되 완료율엔 넣지 않음. 기준은 오늘이 아니라 **건너뛴 회차의 예정일**(그래서 많이 밀린 일을 건너뛰면 다음 예정일이 아직 지난 날짜일 수 있음).
+- **내일로 미루기**: 열린 태스크의 `dueDate`만 바꾼다. `dueDate`와 오늘 중 늦은 날 +1일(밀린 일도 내일이 됨).
+- **건너뛰기**: 태스크를 `skipped`로 닫고 완료처럼 다음 태스크를 만들되 완료율엔 넣지 않음. 기준은 오늘이 아니라 **건너뛴 회차의 예정일**(`doneOn` 대신 `scheduledDate`로 계산). 많이 밀린 일을 건너뛰면 다음 예정일이 아직 지난 날짜일 수 있음.
 - **할 때 된 일**: 예정일 < 오늘 → "N일 지났어요". 재알림 없음.
 
 구현 전에 위 규칙마다 테스트를 먼저 쓴다.
