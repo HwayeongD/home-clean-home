@@ -42,11 +42,13 @@ DateTime calculateNextDue({
   if (ruleType == RuleType.weekly) {
     // assumption: 매주는 ruleInterval을 무시한다(N주마다는 everyNWeeks). 요일이 비면 시작일의 요일.
     final days = ruleWeekdays.isEmpty ? [start.weekday] : ruleWeekdays;
+    // 시작일 이전에 완료한 기록이면 시작일 당일부터 찾는다(다른 규칙처럼 시작일보다 앞서지 않게).
+    final from = last.isBefore(start) ? _addDays(start, -1) : last;
     for (var i = 1; i <= 7; i++) {
-      final c = _addDays(last, i);
+      final c = _addDays(from, i);
       if (days.contains(c.weekday)) return c;
     }
-    return _addDays(last, 7); // 잘못된 요일 값만 들어온 경우의 안전장치
+    return _addDays(from, 7); // 잘못된 요일 값만 들어온 경우의 안전장치
   }
 
   final isMonths = ruleType == RuleType.everyNMonths;

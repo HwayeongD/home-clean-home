@@ -254,23 +254,44 @@ void main() {
       );
     });
 
-    test('간격이 0 이하여도 멈추지 않고 1로 계산', () {
-      for (final type in RuleType.values) {
-        for (final fixed in [false, true]) {
+    test('간격이 0 이하여도 멈추지 않고 정확히 1로 계산', () {
+      // 마지막 완료 1/10, 시작 1/1. 간격 0과 음수는 모두 1과 같은 결과여야 한다.
+      // (완료 기준은 1/10 + 1, 고정 일정은 시작일 1/1 + k*1 중 1/10 이후 첫 날짜)
+      final expected = {
+        (RuleType.daily, false): d(2026, 1, 11),
+        (RuleType.daily, true): d(2026, 1, 11),
+        (RuleType.everyNDays, false): d(2026, 1, 11),
+        (RuleType.everyNDays, true): d(2026, 1, 11),
+        (RuleType.everyNWeeks, false): d(2026, 1, 17),
+        (RuleType.everyNWeeks, true): d(2026, 1, 15),
+        (RuleType.everyNMonths, false): d(2026, 2, 10),
+        (RuleType.everyNMonths, true): d(2026, 2, 1),
+      };
+      for (final entry in expected.entries) {
+        for (final interval in [0, -3]) {
           final r = calculateNextDue(
-            ruleType: type,
-            ruleInterval: 0,
-            ruleWeekdays: [DateTime.monday],
+            ruleType: entry.key.$1,
+            ruleInterval: interval,
             startDate: start,
             lastDoneDate: d(2026, 1, 10),
-            fixedSchedule: fixed,
+            fixedSchedule: entry.key.$2,
           );
-          expect(
-            r.isAfter(d(2026, 1, 10)),
-            isTrue,
-            reason: '$type fixed=$fixed',
-          );
+          expect(r, entry.value, reason: '${entry.key} interval=$interval');
         }
+      }
+    });
+
+    test('매주: 시작일보다 앞선 날짜로 완료하면 시작일 이후 첫 지정 요일', () {
+      // 시작 2026-01-01(목), 월요일 규칙, 12/25(목) 완료 → 12/29(월)이 아니라 1/5(월)
+      for (final fixed in [false, true]) {
+        final r = calculateNextDue(
+          ruleType: RuleType.weekly,
+          ruleWeekdays: [DateTime.monday],
+          startDate: start,
+          lastDoneDate: d(2025, 12, 25),
+          fixedSchedule: fixed,
+        );
+        expect(r, d(2026, 1, 5));
       }
     });
 
