@@ -27,7 +27,7 @@ class StoreButtons extends StatelessWidget {
         // 공정위 지침: 경제적 대가 표시는 추천 내용과 가까운 첫 부분에, "받을 수 있다"가 아닌 확정 표현으로.
         const Text(
           '아래 판매처 링크는 제휴 링크예요. 구매하시면 제휴 활동의 일환으로 앱이 일정액의 수수료를 제공받아요.',
-          style: AppTypography.micro,
+          style: AppTypography.label,
         ),
         const SizedBox(height: AppSpacing.sm),
         Row(
