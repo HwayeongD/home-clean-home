@@ -216,6 +216,8 @@ void main() {
 
     test('시작일 이전 완료는 시작일', () {
       expect(every7(d(2025, 12, 25), d(2025, 12, 25)), d(2026, 1, 1));
+      // 간격의 배수가 아닌 날짜(3일 전)도 시작일이어야 한다.
+      expect(every7(d(2025, 12, 29), d(2025, 12, 29)), d(2026, 1, 1));
     });
 
     test('N주마다', () {
@@ -268,6 +270,12 @@ void main() {
       next(RuleType.everyNWeeks, done: d(2026, 3, 5), fixed: true),
       d(2026, 3, 12),
     );
+    // 시작일(겨울)부터의 일수를 세는 곳: 로컬 시각 차이로 세면 하루가 모자라 같은 날이 다시 나온다.
+    expect(
+      next(RuleType.everyNDays, interval: 7, done: d(2026, 3, 12), fixed: true),
+      d(2026, 3, 19),
+    );
+    expect(overdueDays(d(2026, 3, 7), d(2026, 3, 9)), 2);
   });
 
   test('간격이 0 이하여도 멈추지 않고 정확히 1로 계산', () {
