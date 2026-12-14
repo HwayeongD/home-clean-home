@@ -25,7 +25,8 @@ int _daysBetween(DateTime a, DateTime b) =>
 
 /// 다음 예정일. [lastDoneDate]가 없으면 [startDate].
 /// [ruleWeekdays]는 DateTime.monday(1)~sunday(7).
-/// [dueDate]는 지금 완료하는 회차의 예정일(미루기 전 원래 날짜). 고정 일정이면 넘겨야 한다.
+/// [dueDate]는 [lastDoneDate] 때 완료한 회차의 원래 예정일(routine_logs.dueDate). 고정 일정이면 넘겨야 한다.
+/// 저장된 nextDueDate를 넘기면 안 된다(이미 다음 회차라서 한 회차를 건너뛴다).
 DateTime calculateNextDue({
   required RuleType ruleType,
   int ruleInterval = 1,

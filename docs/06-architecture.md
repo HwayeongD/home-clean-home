@@ -59,12 +59,13 @@
 |---|---|
 | `spaces` | id, name, icon, sortOrder |
 | `routines` | id, spaceId, name, category(`cleaning`/`supply`/`plant`/`etc`), ruleType(`daily`/`weekly`/`everyNDays`/`everyNWeeks`/`everyNMonths`), ruleInterval, ruleWeekdays, startDate, fixedSchedule(bool), notifyEnabled, notifyTime, notifyAdvanceDays, memo, photoPath, purchaseUrl, nextDueDate |
-| `routine_logs` | id, routineId, doneOn(날짜), status(`done`/`skipped`/`postponed`) |
+| `routine_logs` | id, routineId, doneOn(날짜), status(`done`/`skipped`/`postponed`), dueDate(그 회차의 원래 예정일) |
 | `settings` | key, value (방해금지 시간, 집 형태, 온보딩 완료 여부 등) |
 
 - MVP는 집이 하나뿐이라 `homes` 테이블은 만들지 않는다(가족 공유 때 추가).
 - 템플릿은 DB가 아니라 Dart 상수 목록(`presets.dart`)으로 둔다.
 - `nextDueDate`는 완료·수정할 때마다 `schedule.dart`로 다시 계산해서 저장(목록 정렬용).
+- `routine_logs.dueDate`: 다시 계산할 때 마지막 완료 기록의 `doneOn`과 함께 `calculateNextDue`에 넘긴다. 없으면 고정 일정에서 일찍 끝낸 회차가 되살아난다.
 
 ## 7. 다음 예정일 계산 규칙 (`schedule.dart`)
 
