@@ -57,9 +57,10 @@ class HomeTasks extends Notifier<List<RoutineTask>> {
     }
   }
 
-  /// 내일로 미루기. 돌려주는 함수를 부르면 되돌린다.
+  /// 내일로 미루기. 돌려주는 함수를 부르면 되돌린다. 열린 태스크가 아니면 아무것도 안 한다.
   void Function() postpone(String id) {
     final task = _find(id);
+    if (task.status != TaskStatus.pending) return () {};
     state = [
       for (final t in state)
         t.id == id
@@ -71,9 +72,10 @@ class HomeTasks extends Notifier<List<RoutineTask>> {
     return () => _restore(task);
   }
 
-  /// 이번 회차 건너뛰기. 돌려주는 함수를 부르면 되돌린다.
+  /// 이번 회차 건너뛰기. 돌려주는 함수를 부르면 되돌린다. 열린 태스크가 아니면 아무것도 안 한다.
   void Function() skip(String id) {
     final task = _find(id);
+    if (task.status != TaskStatus.pending) return () {};
     // 오늘이 아니라 건너뛴 회차의 예정일 기준 (docs/06 7절).
     _close(task.copyWith(status: TaskStatus.skipped), done: task.scheduledDate);
     return () => _restore(task);

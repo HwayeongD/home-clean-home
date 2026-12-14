@@ -15,6 +15,8 @@ ProviderContainer container([DateTime? now]) {
   return c;
 }
 
+Routine c0() => container().read(homeTasksProvider).first.routine;
+
 List<String> titles(List<RoutineTask> tasks) => [
   for (final t in tasks) t.routine.title,
 ];
@@ -137,5 +139,35 @@ void main() {
               t.status == TaskStatus.pending,
         );
     expect(open.single.id, water.id);
+  });
+
+  test('체크한 행은 미루기·건너뛰기가 안 된다', () {
+    final c = container();
+    final tasks = c.read(homeTasksProvider.notifier);
+    final id = find(c.read(homeListProvider), '냉장고 정리').id;
+    tasks.toggleDone(id);
+    final checked = c.read(homeTasksProvider);
+
+    tasks.skip(id);
+    tasks.postpone(id);
+
+    expect(c.read(homeTasksProvider), same(checked));
+  });
+
+  test('다가오는 일은 7일 뒤까지, 8일 뒤는 빠진다', () {
+    final routine = c0();
+    RoutineTask due(int days) {
+      final date = DateTime(today.year, today.month, today.day + days);
+      return RoutineTask(
+        id: '$days',
+        routine: routine,
+        scheduledDate: date,
+        dueDate: date,
+      );
+    }
+
+    final list = buildHomeList([due(1), due(7), due(8)], today);
+
+    expect([for (final t in list.upcoming) t.id], ['1', '7']);
   });
 }
