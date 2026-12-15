@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:homecleanhome/features/gallery/gallery_screen.dart';
 import 'package:homecleanhome/features/home/home_screen.dart';
+import 'package:homecleanhome/features/routine/routine_create_screen.dart';
 import 'package:homecleanhome/widgets/app_tab_bar.dart';
 
 // 임시 화면: 탭마다 제목만 보인다. 실제 화면은 이후 이슈에서 교체한다.
@@ -38,6 +39,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       // 개발용 컴포넌트 갤러리(탭 밖). 릴리스 빌드에는 등록되지 않는다.
       if (kDebugMode)
         GoRoute(path: '/gallery', builder: (_, _) => const GalleryScreen()),
+      // 탭바 없는 전체 화면. 저장하면 true 로 닫힌다.
+      GoRoute(
+        path: '/routines/new',
+        builder: (_, _) => const RoutineCreateScreen(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => Scaffold(
           body: shell,

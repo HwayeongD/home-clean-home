@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:homecleanhome/features/home/home_list.dart';
 import 'package:homecleanhome/features/home/home_providers.dart';
@@ -26,6 +27,15 @@ class HomeScreen extends StatelessWidget {
 class _HomeView extends ConsumerWidget {
   const _HomeView();
 
+  Future<void> _addRoutine(BuildContext context) async {
+    final added = await context.push<bool>('/routines/new');
+    if (added == true && context.mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(const SnackBar(content: Text('루틴을 추가했어요')));
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final list = ref.watch(homeListProvider);
@@ -33,7 +43,7 @@ class _HomeView extends ConsumerWidget {
         list.overdue.isEmpty && list.today.isEmpty && list.upcoming.isEmpty;
 
     return ScreenScaffold(
-      fab: Fab(onPressed: () => showComingSoon(context)),
+      fab: Fab(onPressed: () => _addRoutine(context)),
       header: const _Header(),
       body: isEmpty
           ? const Center(

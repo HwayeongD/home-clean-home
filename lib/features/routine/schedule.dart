@@ -6,6 +6,13 @@ enum RuleType { daily, weekly, everyNDays, everyNWeeks, everyNMonths }
 /// 시·분을 0으로 맞춘 로컬 날짜. 날짜만 뜻하는 값은 모두 이걸로 통일한다.
 DateTime dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 
+/// "오전 9:00" 모양. 등록 화면도 쓴다.
+String timeLabel(Duration time) {
+  final hour = time.inHours;
+  final minute = (time.inMinutes % 60).toString().padLeft(2, '0');
+  return '${hour < 12 ? '오전' : '오후'} ${(hour + 11) % 12 + 1}:$minute';
+}
+
 // DateTime(y, m, d + n)은 로컬 달력으로 계산해서 일광절약시간에도 안전하다.
 DateTime _addDays(DateTime d, int n) => DateTime(d.year, d.month, d.day + n);
 

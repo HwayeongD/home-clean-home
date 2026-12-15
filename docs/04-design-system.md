@@ -28,7 +28,7 @@
 | `surface` | `#FFFFFF` | 시트, 입력창 |
 | `surfaceMuted` | `#ECEEF6` | 칩, 검색창, 세그먼트 트랙, 행 구분선 |
 | `border` | `#E3E6F0` | 시트 윗선, 탭바 윗선 |
-| `textPrimary` | `#1B2033` | 본문·제목, 선택된 필터 칩 배경 |
+| `textPrimary` | `#1B2033` | 본문·제목, 선택된 필터 칩 배경(S05 템플릿 칩은 `primary`) |
 | `textSecondary` | `#5B6275` | 보조 텍스트(날짜, 메타 정보) |
 | `textTertiary` | `#8A90A2` | 완료된 항목, 비활성 (본문 크기에선 쓰지 않음) |
 | `outline` | `#D5DAE6` | 체크 원 기본 테두리, 스테퍼 버튼 테두리 |
