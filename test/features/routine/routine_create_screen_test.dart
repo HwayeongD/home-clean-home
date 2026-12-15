@@ -150,6 +150,21 @@ void main() {
     expect(saved.routine.purchaseUrl, isNull);
   });
 
+  testWidgets('단위를 바꾸면 주기가 새 단위의 최대값으로 줄어든다', (tester) async {
+    await pumpCreate(tester);
+    await tester.tap(find.text('일'));
+    await tester.pump();
+    for (var i = 1; i < 60; i++) {
+      await tester.tap(find.bySemanticsLabel('늘리기'));
+      await tester.pump();
+    }
+    expect(find.text('60일마다'), findsOneWidget);
+
+    await tester.tap(find.text('주'));
+    await tester.pump();
+    expect(find.text('52주마다'), findsOneWidget);
+  });
+
   testWidgets('알림을 끄면 시간과 미리 알림이 숨는다', (tester) async {
     await pumpCreate(tester);
     expect(find.text('오전 9:00'), findsOneWidget);

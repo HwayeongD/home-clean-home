@@ -93,10 +93,3 @@ String _ruleLabel(Routine routine) => switch (routine.ruleType) {
   RuleType.everyNWeeks => '${routine.ruleInterval}주마다',
   RuleType.everyNMonths => '${routine.ruleInterval}개월마다',
 };
-
-/// "오전 9:00" 모양. 등록 화면도 쓴다.
-String timeLabel(Duration time) {
-  final hour = time.inHours;
-  final minute = (time.inMinutes % 60).toString().padLeft(2, '0');
-  return '${hour < 12 ? '오전' : '오후'} ${(hour + 11) % 12 + 1}:$minute';
-}

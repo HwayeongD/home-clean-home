@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:homecleanhome/features/home/home_list.dart';
 import 'package:homecleanhome/features/home/home_providers.dart';
-import 'package:homecleanhome/features/home/home_task_row.dart';
 import 'package:homecleanhome/features/routine/schedule.dart';
 import 'package:homecleanhome/theme/app_colors.dart';
 import 'package:homecleanhome/theme/app_spacing.dart';
@@ -35,7 +34,7 @@ const _templates = [
     title: '욕실 배수구 청소',
     category: RoutineCategory.cleaning,
     space: '욕실',
-    unit: 1,
+    rule: RuleType.everyNWeeks,
     interval: 2,
   ),
   (
@@ -43,7 +42,7 @@ const _templates = [
     title: '정수기 필터 교체',
     category: RoutineCategory.supply,
     space: '주방',
-    unit: 2,
+    rule: RuleType.everyNMonths,
     interval: 6,
   ),
   (
@@ -51,7 +50,7 @@ const _templates = [
     title: '화분 물 주기',
     category: RoutineCategory.plant,
     space: '거실',
-    unit: 0,
+    rule: RuleType.everyNDays,
     interval: 7,
   ),
 ];
@@ -139,7 +138,7 @@ class _RoutineCreateScreenState extends ConsumerState<RoutineCreateScreen> {
       _category = t.category;
       // 내 공간 목록에 없으면 비운다.
       _space = spaces.contains(t.space) ? t.space : null;
-      _unit = t.unit;
+      _unit = _units.indexWhere((u) => u.rule == t.rule);
       _interval = t.interval;
     });
     _template = i; // _edit 이 푼 선택을 다시 건다.
