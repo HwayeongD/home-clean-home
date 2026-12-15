@@ -124,14 +124,10 @@ void main() {
     expect(container.read(homeTasksProvider), same(before));
   });
 
-  testWidgets('없는 화면(행, 제품 보기, 추가)은 준비 중', (tester) async {
+  testWidgets('없는 화면(행, 제품 보기)은 준비 중', (tester) async {
     await pumpHome(tester);
 
-    for (final target in [
-      find.text('냉장고 정리'),
-      find.text('제품 보기'),
-      find.bySemanticsLabel('추가'),
-    ]) {
+    for (final target in [find.text('냉장고 정리'), find.text('제품 보기')]) {
       await tester.tap(target);
       await tester.pumpAndSettle();
       expect(find.text('준비 중이에요'), findsOneWidget);

@@ -11,11 +11,13 @@ class AppFilterChip extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    this.selectedColor = AppColors.textPrimary,
   });
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
+  final Color selectedColor; // 선택된 칩 배경. S05 템플릿 칩은 primary
 
   @override
   Widget build(BuildContext context) {
@@ -37,9 +39,7 @@ class AppFilterChip extends StatelessWidget {
               ),
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
               decoration: BoxDecoration(
-                color: selected
-                    ? AppColors.textPrimary
-                    : AppColors.surfaceMuted,
+                color: selected ? selectedColor : AppColors.surfaceMuted,
                 borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
               ),
               child: Center(
@@ -69,11 +69,13 @@ class AppFilterChipRow extends StatelessWidget {
     required this.labels,
     required this.selectedIndex,
     required this.onSelected,
+    this.selectedColor = AppColors.textPrimary,
   });
 
   final List<String> labels;
   final int selectedIndex;
   final ValueChanged<int> onSelected;
+  final Color selectedColor;
 
   @override
   Widget build(BuildContext context) {
@@ -87,6 +89,7 @@ class AppFilterChipRow extends StatelessWidget {
               label: labels[i],
               selected: i == selectedIndex,
               onTap: () => onSelected(i),
+              selectedColor: selectedColor,
             ),
           ],
         ],
