@@ -144,7 +144,7 @@ void main() {
     expect(find.text('오늘 할 일 3개 남았어요'), findsOneWidget);
 
     // 욕실의 하나뿐인 태스크를 건너뛰면 다음은 2주 뒤라 보여줄 것이 없다.
-    container.read(homeTasksProvider.notifier).skip('drain#0');
+    container.read(homeTasksProvider.notifier).skip('drain#3');
     await tester.pumpAndSettle();
     expect(find.text('지금은 할 일이 없어요'), findsOneWidget);
   });
