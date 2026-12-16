@@ -17,6 +17,7 @@ final today = DateTime(2026, 12, 14);
 Future<(ProviderContainer, List<Uri>)> pumpDetail(
   WidgetTester tester,
   String? title, {
+  bool opens = true,
   Size size = const Size(390, 1600),
   double textScale = 1,
 }) async {
@@ -31,16 +32,13 @@ Future<(ProviderContainer, List<Uri>)> pumpDetail(
       todayProvider.overrideWithValue(today),
       openUrlProvider.overrideWithValue((url) async {
         opened.add(url);
-        return true;
+        return opens;
       }),
     ],
   );
   addTearDown(container.dispose);
   await tester.pumpWidget(
-    UncontrolledProviderScope(
-      container: container,
-      child: const App(),
-    ),
+    UncontrolledProviderScope(container: container, child: const App()),
   );
   await tester.pumpAndSettle();
   if (title != null) await tap(tester, title);
@@ -122,6 +120,47 @@ void main() {
     await tap(tester, '네이버');
 
     expect(opened, [storeSearchUrl(Store.naver, '정수기 필터 교체')]);
+  });
+
+  test('판매처 검색 주소', () {
+    expect(
+      [for (final s in Store.values) '${storeSearchUrl(s, '필터 a')}'],
+      [
+        'https://www.coupang.com/np/search?q=%ED%95%84%ED%84%B0+a',
+        'https://search.shopping.naver.com/search/all?query=%ED%95%84%ED%84%B0+a',
+        'https://ohou.se/productions/feed?query=%ED%95%84%ED%84%B0+a',
+      ],
+    );
+  });
+
+  testWidgets('링크를 못 열면 알려준다', (tester) async {
+    await pumpDetail(tester, '제품 보기', opens: false);
+
+    await tap(tester, '바로 구매');
+    await tap(tester, '쿠팡');
+
+    expect(find.text('링크를 열 수 없어요'), findsOneWidget);
+  });
+
+  testWidgets('홈의 되돌리기는 상세에 들어가면 사라진다', (tester) async {
+    await pumpDetail(tester, null);
+
+    await tester.drag(find.text('냉장고 정리'), const Offset(-300, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('되돌리기'), findsOneWidget);
+    await tap(tester, '욕실 배수구 청소');
+    await tester.tap(find.byTooltip('뒤로'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('되돌리기'), findsNothing);
+  });
+
+  testWidgets('다음 예정일이 내년이면 연도를 붙인다', (tester) async {
+    await pumpDetail(tester, '제품 보기');
+
+    await tap(tester, '완료');
+
+    expect(find.text('다음 예정일: 2027년 6월 14일'), findsOneWidget);
   });
 
   testWidgets('등록한 구매 링크가 있으면 바로 연다', (tester) async {

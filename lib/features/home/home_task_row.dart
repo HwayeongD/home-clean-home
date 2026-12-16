@@ -22,7 +22,11 @@ class HomeTaskRow extends ConsumerWidget {
     final routine = task.routine;
     final meta = '${routine.space} · ${ruleLabel(routine)}';
     final tasks = ref.read(homeTasksProvider.notifier);
-    void openDetail() => context.push('/routines/${routine.id}');
+    void openDetail() {
+      // 홈의 '되돌리기'가 상세를 다녀온 뒤까지 남지 않게.
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      context.push('/routines/${routine.id}');
+    }
 
     if (task.dueDate.isAfter(today)) {
       return RoutineRow(

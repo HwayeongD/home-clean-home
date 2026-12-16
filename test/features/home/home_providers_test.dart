@@ -123,14 +123,16 @@ void main() {
     expect(c.read(homeTasksProvider).length, before);
   });
 
-  test('건너뛴 뒤 되돌리기 전에 다음 회차를 체크해도, 되돌리면 태스크는 1개만 열린다', () {
+  test('건너뛴 뒤 다음 회차를 체크했으면 되돌리기는 무시: 나중 기록이 남는다', () {
     final c = container();
     final tasks = c.read(homeTasksProvider.notifier);
     final water = find(c.read(homeListProvider), '몬스테라 물 주기');
 
     final undo = tasks.skip(water.id);
     tasks.toggleDone(c.read(homeTasksProvider).last.id);
+    final after = c.read(homeTasksProvider);
     undo();
+    expect(c.read(homeTasksProvider), same(after));
 
     final open = c
         .read(homeTasksProvider)
@@ -139,7 +141,7 @@ void main() {
               t.routine.id == water.routine.id &&
               t.status == TaskStatus.pending,
         );
-    expect(open.single.id, water.id);
+    expect(open.length, 1);
   });
 
   test('체크한 행은 미루기·건너뛰기가 안 된다', () {

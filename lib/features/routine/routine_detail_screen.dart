@@ -31,7 +31,9 @@ Uri storeSearchUrl(Store store, String query) => switch (store) {
   Store.ohouse => Uri.https('ohou.se', '/productions/feed', {'query': query}),
 };
 
-String _date(DateTime d) => '${d.month}월 ${d.day}일';
+/// 올해가 아니면 연도를 붙인다.
+String _date(DateTime d, DateTime today) =>
+    '${d.year == today.year ? '' : '${d.year}년 '}${d.month}월 ${d.day}일';
 
 /// S06 루틴 상세 · 기록.
 class RoutineDetailScreen extends StatelessWidget {
@@ -114,14 +116,7 @@ class _HistoryRow extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Expanded(
-            child: Text(
-              date.year == today.year
-                  ? _date(date)
-                  : '${date.year}년 ${_date(date)}',
-              style: style,
-            ),
-          ),
+          Expanded(child: Text(_date(date, today), style: style)),
           Text(skipped ? '건너뜀' : '완료', style: style),
         ],
       ),
@@ -208,7 +203,10 @@ class _Header extends ConsumerWidget {
         max: range.last,
       );
       if (picked == null || !context.mounted) return;
-      notify('${_date(picked)}에 완료했어요', tasks.completeOn(open.id, picked));
+      notify(
+        '${_date(picked, today)}에 완료했어요',
+        tasks.completeOn(open.id, picked),
+      );
     }
 
     Future<void> openLink(Uri? url) async {
@@ -263,7 +261,7 @@ class _Header extends ConsumerWidget {
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(
-          '다음 예정일: ${_date(open.dueDate)}'
+          '다음 예정일: ${_date(open.dueDate, today)}'
           '${late > 0 ? ' · $late일 지났어요' : ''}',
           textAlign: TextAlign.center,
           style: AppTypography.body,
