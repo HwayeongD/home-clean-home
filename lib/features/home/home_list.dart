@@ -44,6 +44,7 @@ class RoutineTask {
     required this.dueDate,
     this.status = TaskStatus.pending,
     this.doneOn,
+    this.reopenDate,
   });
 
   final String id;
@@ -52,6 +53,9 @@ class RoutineTask {
   final DateTime dueDate; // 미루면 바뀐다
   final TaskStatus status;
   final DateTime? doneOn;
+
+  /// 완료한 뒤 주기를 바꾼 경우, 완료를 취소하면 돌아갈 예정일.
+  final DateTime? reopenDate;
 
   /// 이력에 적는 날짜: 완료는 완료일, 건너뜀은 그 회차 예정일.
   DateTime get recordDate => doneOn ?? scheduledDate;
@@ -62,6 +66,7 @@ class RoutineTask {
     DateTime? dueDate,
     TaskStatus? status,
     DateTime? doneOn,
+    DateTime? reopenDate,
   }) => RoutineTask(
     id: id,
     routine: routine ?? this.routine,
@@ -69,6 +74,7 @@ class RoutineTask {
     dueDate: dueDate ?? this.dueDate,
     status: status ?? this.status,
     doneOn: doneOn ?? this.doneOn,
+    reopenDate: reopenDate ?? this.reopenDate,
   );
 }
 

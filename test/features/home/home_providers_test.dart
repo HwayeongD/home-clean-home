@@ -388,6 +388,9 @@ void main() {
       tasks.toggleDone('fridge#2'); // 원래 예정 12/12
       tasks.updateRoutine(edit(detail(c, 'fridge').routine, interval: 3));
       expect(detail(c, 'fridge').openTask.dueDate, DateTime(2027, 1, 4));
+      // 새 주기로는 예정일이 앞날이지만, 오늘 한 완료는 홈에 그대로 남는다.
+      final list = c.read(homeListProvider);
+      expect((list.doneCount, list.totalCount), (2, 4));
 
       tasks.toggleDone('fridge#2');
       // 마지막 완료 11/28 + 3주

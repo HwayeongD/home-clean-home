@@ -54,8 +54,8 @@ class HomeTasks extends Notifier<List<RoutineTask>> {
         RoutineTask(
           id: task.id,
           routine: task.routine,
-          scheduledDate: task.scheduledDate,
-          dueDate: task.dueDate,
+          scheduledDate: task.reopenDate ?? task.scheduledDate,
+          dueDate: task.reopenDate ?? task.dueDate,
         ),
       );
     } else if (task.status == TaskStatus.pending) {
@@ -152,7 +152,8 @@ class HomeTasks extends Notifier<List<RoutineTask>> {
           : (scheduled: last.scheduledDate, done: last.recordDate),
     );
     final next = dueAfter(closed.lastOrNull);
-    // 오늘 완료는 취소할 수 있으니, 취소했을 때 돌아갈 날짜도 새 주기로 바꿔 둔다.
+    // 오늘 완료는 취소할 수 있으니, 돌아갈 날짜를 새 주기로 적어 둔다.
+    // 끝낸 회차의 날짜를 바꾸면 홈의 완료 목록에서 빠질 수 있어 건드리지 않는다.
     final today = ref.read(todayProvider);
     final doneToday = closed.lastOrNull?.doneOn == today ? closed.last : null;
     final reopened = doneToday == null
@@ -165,11 +166,7 @@ class HomeTasks extends Notifier<List<RoutineTask>> {
         else if (rescheduled && t.status == TaskStatus.pending)
           t.copyWith(routine: routine, scheduledDate: next, dueDate: next)
         else if (rescheduled && t.id == doneToday?.id)
-          t.copyWith(
-            routine: routine,
-            scheduledDate: reopened,
-            dueDate: reopened,
-          )
+          t.copyWith(routine: routine, reopenDate: reopened)
         else
           t.copyWith(routine: routine),
     ];
