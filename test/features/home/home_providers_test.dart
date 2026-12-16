@@ -322,6 +322,11 @@ void main() {
     final d = c.read(routineDetailProvider('aircon'))!;
     expect(d.doneToday!.id, 'aircon#0');
     expect(d.openTask.dueDate, DateTime(2027, 3, 14));
+    // 끝낸 회차가 '다가오는 일'에 남지 않는다.
+    expect(
+      titles(c.read(homeListProvider).upcoming),
+      isNot(contains('에어컨 필터 청소')),
+    );
 
     tasks.toggleDone('aircon#0');
     expect(
@@ -366,6 +371,27 @@ void main() {
       // 마지막 완료 11/28 + 3주
       expect(detail(c, 'fridge').openTask.dueDate, DateTime(2026, 12, 19));
       expect(detail(c, 'fridge').history.length, 2);
+    });
+
+    test('건너뛴 회차 뒤에 주기를 바꾸면 그 회차 예정일 기준', () {
+      final c = container();
+      final tasks = c.read(homeTasksProvider.notifier);
+      tasks.skip('fridge#2'); // 예정 12/12
+      tasks.updateRoutine(edit(detail(c, 'fridge').routine, interval: 3));
+
+      expect(detail(c, 'fridge').openTask.dueDate, DateTime(2027, 1, 2));
+    });
+
+    test('오늘 완료한 뒤 주기를 바꾸고 취소해도 옛 날짜로 돌아가지 않는다', () {
+      final c = container();
+      final tasks = c.read(homeTasksProvider.notifier);
+      tasks.toggleDone('fridge#2'); // 원래 예정 12/12
+      tasks.updateRoutine(edit(detail(c, 'fridge').routine, interval: 3));
+      expect(detail(c, 'fridge').openTask.dueDate, DateTime(2027, 1, 4));
+
+      tasks.toggleDone('fridge#2');
+      // 마지막 완료 11/28 + 3주
+      expect(detail(c, 'fridge').openTask.dueDate, DateTime(2026, 12, 19));
     });
 
     test('기록이 없으면 새 시작일이 예정일', () {

@@ -138,22 +138,38 @@ class HomeTasks extends Notifier<List<RoutineTask>> {
         old.ruleType != routine.ruleType ||
         old.ruleInterval != routine.ruleInterval ||
         dateOnly(old.startDate) != dateOnly(routine.startDate);
-    final last = own.where((t) => t.status != TaskStatus.pending).lastOrNull;
-    final next = calculateNextDue(
+    final closed = [
+      for (final t in own)
+        if (t.status != TaskStatus.pending) t,
+    ];
+    // 주어진 마지막 기록 뒤에 올 예정일. 건너뛴 회차는 예정일이 기준(recordDate).
+    DateTime dueAfter(RoutineTask? last) => calculateNextDue(
       ruleType: routine.ruleType,
       ruleInterval: routine.ruleInterval,
       startDate: routine.startDate,
-      // 건너뛴 회차는 예정일이 기준(recordDate).
       closed: last == null
           ? null
           : (scheduled: last.scheduledDate, done: last.recordDate),
     );
+    final next = dueAfter(closed.lastOrNull);
+    // 오늘 완료는 취소할 수 있으니, 취소했을 때 돌아갈 날짜도 새 주기로 바꿔 둔다.
+    final today = ref.read(todayProvider);
+    final doneToday = closed.lastOrNull?.doneOn == today ? closed.last : null;
+    final reopened = doneToday == null
+        ? null
+        : dueAfter(closed.length < 2 ? null : closed[closed.length - 2]);
     state = [
       for (final t in state)
         if (t.routine.id != routine.id)
           t
         else if (rescheduled && t.status == TaskStatus.pending)
           t.copyWith(routine: routine, scheduledDate: next, dueDate: next)
+        else if (rescheduled && t.id == doneToday?.id)
+          t.copyWith(
+            routine: routine,
+            scheduledDate: reopened,
+            dueDate: reopened,
+          )
         else
           t.copyWith(routine: routine),
     ];
