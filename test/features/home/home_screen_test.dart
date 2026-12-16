@@ -80,13 +80,18 @@ void main() {
     await tester.pump();
     expect(find.text('오늘 할 일 3개 남았어요'), findsOneWidget);
 
-    for (final title in ['냉장고 정리', '몬스테라 물 주기', '욕실 배수구 청소']) {
+    for (final title in ['냉장고 정리', '몬스테라 물 주기']) {
       await tester.tap(check(title));
       await tester.pump();
     }
+    final before = tester.getTopLeft(find.text('욕실 배수구 청소'));
+    await tester.tap(check('욕실 배수구 청소'));
+    await tester.pump();
     expect(find.text('오늘 할 일을 다 했어요'), findsOneWidget);
-    expect(find.byType(EmptyIllustration), findsOneWidget);
-    // 일러스트가 끼어들어도 마지막으로 체크한 행의 완료 모션은 이어진다.
+    // 일러스트 때문에 방금 체크한 행이 밀려나지 않는다.
+    expect(tester.getTopLeft(find.text('욕실 배수구 청소')), before);
+    expect(find.byType(EmptyIllustration, skipOffstage: false), findsOneWidget);
+    // 마지막으로 체크한 행의 완료 모션은 이어진다.
     await tester.pump(const Duration(milliseconds: 300));
     expect(
       find.byWidgetPredicate(

@@ -49,15 +49,7 @@ class _HomeView extends ConsumerWidget {
       fab: Fab(onPressed: () => _addRoutine(context)),
       header: const _Header(),
       body: noRoutine
-          ? const Center(
-              child: SingleChildScrollView(
-                child: EmptyIllustration(
-                  IllustrationKind.noRoutine,
-                  title: '집에 맞는 루틴부터 채워 볼까요?',
-                  message: '+ 버튼으로 루틴을 추가해 보세요.',
-                ),
-              ),
-            )
+          ? noRoutineBody
           : isEmpty && !allDone
           ? const Center(
               child: Text('지금은 할 일이 없어요', style: AppTypography.bodyRegular),
@@ -66,26 +58,27 @@ class _HomeView extends ConsumerWidget {
               // 마지막 행이 추가 버튼에 가리지 않게.
               padding: const EdgeInsets.only(bottom: AppSpacing.fab * 2),
               children: [
+                ..._section('할 때 된 일', list.overdue),
+                ..._section('오늘', list.today),
+                // 위에 넣으면 방금 체크한 행이 밀려나서, 끝낸 일 아래에 둔다.
                 if (allDone)
                   const EmptyIllustration(
                     IllustrationKind.allDone,
                     message: '푹 쉬세요.',
                   ),
-                for (final (title, tasks) in [
-                  ('할 때 된 일', list.overdue),
-                  ('오늘', list.today),
-                  ('다가오는 일', list.upcoming),
-                ])
-                  if (tasks.isNotEmpty) ...[
-                    SectionHeader(title),
-                    for (final RoutineTask t in tasks)
-                      HomeTaskRow(t, key: ValueKey(t.id)),
-                  ],
+                ..._section('다가오는 일', list.upcoming),
               ],
             ),
     );
   }
 }
+
+List<Widget> _section(String title, List<RoutineTask> tasks) => [
+  if (tasks.isNotEmpty) ...[
+    SectionHeader(title),
+    for (final t in tasks) HomeTaskRow(t, key: ValueKey(t.id)),
+  ],
+];
 
 class _Header extends ConsumerWidget {
   const _Header();

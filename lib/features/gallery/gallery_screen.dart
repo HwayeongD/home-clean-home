@@ -223,11 +223,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
           const _Band(),
           const SectionHeader('빈 화면 일러스트'),
           const EmptyIllustration(IllustrationKind.allDone, message: '푹 쉬세요.'),
-          const EmptyIllustration(
-            IllustrationKind.noRoutine,
-            title: '집에 맞는 루틴부터 채워 볼까요?',
-            message: '+ 버튼으로 루틴을 추가해 보세요.',
-          ),
+          const EmptyIllustration.noRoutine(),
           const _Band(),
           const SectionHeader('판매처'),
           const _Pad(StoreButtons()),

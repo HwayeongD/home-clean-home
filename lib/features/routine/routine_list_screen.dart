@@ -103,15 +103,7 @@ class _ListViewState extends ConsumerState<_ListView> {
         ],
       ),
       body: all.isEmpty
-          ? const Center(
-              child: SingleChildScrollView(
-                child: EmptyIllustration(
-                  IllustrationKind.noRoutine,
-                  title: '집에 맞는 루틴부터 채워 볼까요?',
-                  message: '+ 버튼으로 루틴을 추가해 보세요.',
-                ),
-              ),
-            )
+          ? noRoutineBody
           : shown.isEmpty
           ? const Center(
               child: Text('조건에 맞는 루틴이 없어요', style: AppTypography.bodyRegular),

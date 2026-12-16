@@ -15,6 +15,11 @@ class EmptyIllustration extends StatelessWidget {
     required this.message,
   });
 
+  const EmptyIllustration.noRoutine({super.key})
+    : kind = IllustrationKind.noRoutine,
+      title = '집에 맞는 루틴부터 채워 볼까요?',
+      message = '+ 버튼으로 루틴을 추가해 보세요.';
+
   final IllustrationKind kind;
   final String? title;
   final String message;
@@ -53,6 +58,11 @@ class EmptyIllustration extends StatelessWidget {
     );
   }
 }
+
+/// 루틴이 하나도 없을 때의 시트 본문(홈·루틴 목록).
+const noRoutineBody = Center(
+  child: SingleChildScrollView(child: EmptyIllustration.noRoutine()),
+);
 
 Paint _fill(Color color) => Paint()..color = color;
 
