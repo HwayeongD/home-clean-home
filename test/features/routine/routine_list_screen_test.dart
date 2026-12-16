@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:homecleanhome/app.dart';
+import 'package:homecleanhome/features/home/home_list.dart';
 import 'package:homecleanhome/features/home/home_providers.dart';
+import 'package:homecleanhome/features/routine/schedule.dart';
 import 'package:homecleanhome/widgets/app_tab_bar.dart';
 import 'package:homecleanhome/widgets/dday_badge.dart';
 import 'package:homecleanhome/widgets/fab.dart';
@@ -137,5 +139,28 @@ void main() {
         reason: label,
       );
     }
+  });
+
+  testWidgets('320 폭, 글자 310%에서도 지난 일수가 잘리지 않는다', (tester) async {
+    final c = await pumpList(tester, size: const Size(320, 1600));
+    // 목록 탭에 온 뒤에 키운다(거쳐 가는 홈 화면은 이 테스트의 대상이 아니다).
+    tester.platformDispatcher.textScaleFactorTestValue = 3.1;
+    c
+        .read(homeTasksProvider.notifier)
+        .addRoutine(
+          Routine(
+            id: 'late',
+            title: '오래 지난 일',
+            space: '욕실',
+            category: RoutineCategory.cleaning,
+            ruleType: RuleType.everyNDays,
+            startDate: DateTime(2026, 12, 2),
+            notifyTime: const Duration(hours: 9),
+          ),
+        );
+    await tester.pumpAndSettle();
+
+    expect(find.text('12일 지났어요'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }
