@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:homecleanhome/theme/app_colors.dart';
 import 'package:homecleanhome/theme/app_theme.dart';
 import 'package:homecleanhome/widgets/check_circle.dart';
 import 'package:homecleanhome/widgets/completion_burst.dart';
@@ -84,6 +85,25 @@ void main() {
     expect(_bubbles, findsNothing);
     expect(_decoration(tester), isNull);
     expect(haptics, hasLength(1));
+  });
+
+  testWidgets('밀린 일은 채워지기 전까지 빨간 테두리를 유지한다', (tester) async {
+    Widget circle(CheckState state) => MaterialApp(
+      theme: AppTheme.light,
+      home: CheckCircle(state: state),
+    );
+    await tester.pumpWidget(circle(CheckState.overdue));
+    await tester.pumpWidget(circle(CheckState.done));
+    await tester.pump(const Duration(milliseconds: 100));
+
+    final box = tester.widget<Container>(
+      find.descendant(
+        of: find.byType(CheckCircle),
+        matching: find.byType(Container),
+      ),
+    );
+    final border = (box.decoration! as BoxDecoration).border! as Border;
+    expect(border.top.color, AppColors.danger);
   });
 
   testWidgets('처음부터 완료인 행은 재생하지 않는다', (tester) async {

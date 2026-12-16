@@ -29,11 +29,15 @@ class _CompletionBurstState extends State<CompletionBurst>
     value: 1,
   );
 
+  // 채우기 전 눌리는 동안은 완료 직전의 원(밀린 일이면 빨간 테두리)을 그린다.
+  late Widget Function(bool filled) _before;
+
   @override
   void didUpdateWidget(CompletionBurst oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.done == oldWidget.done) return;
     if (widget.done && !MediaQuery.disableAnimationsOf(context)) {
+      _before = oldWidget.builder;
       _controller.forward(from: 0);
     } else {
       _controller.value = 1;
@@ -65,7 +69,9 @@ class _CompletionBurstState extends State<CompletionBurst>
               : null,
           child: Transform.scale(
             scale: scale,
-            child: widget.builder(widget.done && (!playing || ms >= 220)),
+            child: playing && ms < 220
+                ? _before(false)
+                : widget.builder(widget.done),
           ),
         );
       },
