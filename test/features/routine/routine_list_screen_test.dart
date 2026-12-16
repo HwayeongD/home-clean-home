@@ -7,6 +7,7 @@ import 'package:homecleanhome/app.dart';
 import 'package:homecleanhome/features/home/home_list.dart';
 import 'package:homecleanhome/features/home/home_providers.dart';
 import 'package:homecleanhome/features/routine/schedule.dart';
+import 'package:homecleanhome/router.dart';
 import 'package:homecleanhome/widgets/app_tab_bar.dart';
 import 'package:homecleanhome/widgets/dday_badge.dart';
 import 'package:homecleanhome/widgets/fab.dart';
@@ -27,7 +28,10 @@ Future<ProviderContainer> pumpList(
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   final container = ProviderContainer(
-    overrides: [todayProvider.overrideWithValue(today)],
+    overrides: [
+      todayProvider.overrideWithValue(today),
+      startLocationProvider.overrideWithValue('/home'),
+    ],
   );
   addTearDown(container.dispose);
   await tester.pumpWidget(
