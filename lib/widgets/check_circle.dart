@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'package:homecleanhome/theme/app_colors.dart';
 import 'package:homecleanhome/theme/app_spacing.dart';
+import 'package:homecleanhome/widgets/completion_burst.dart';
 
 enum CheckState { todo, overdue, done }
 
@@ -22,38 +24,45 @@ class CheckCircle extends StatelessWidget {
       label: label,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: onTap,
+        onTap: onTap == null
+            ? null
+            : () {
+                if (!done) HapticFeedback.lightImpact();
+                onTap!();
+              },
         // 보이는 크기는 26, 터치 영역은 44
         child: SizedBox(
           width: AppSpacing.minTouch,
           height: AppSpacing.minTouch,
           child: Center(
-            child: Container(
-              width: AppSpacing.checkCircle,
-              height: AppSpacing.checkCircle,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: done ? AppColors.primary : Colors.transparent,
-                border: done
-                    ? null
-                    : Border.all(
-                        width: AppSpacing.strokeBold,
-                        color: state == CheckState.overdue
-                            ? AppColors.danger
-                            : AppColors.outline,
-                      ),
-              ),
-              child: done
-                  ? const Icon(
-                      Icons.check,
-                      size: AppSpacing.iconSmall,
-                      color: AppColors.onPrimary,
-                    )
-                  : null,
-            ),
+            child: CompletionBurst(done: done, builder: _circle),
           ),
         ),
       ),
     );
   }
+
+  Widget _circle(bool filled) => Container(
+    width: AppSpacing.checkCircle,
+    height: AppSpacing.checkCircle,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: filled ? AppColors.primary : Colors.transparent,
+      border: filled
+          ? null
+          : Border.all(
+              width: AppSpacing.strokeBold,
+              color: state == CheckState.overdue
+                  ? AppColors.danger
+                  : AppColors.outline,
+            ),
+    ),
+    child: filled
+        ? const Icon(
+            Icons.check,
+            size: AppSpacing.iconSmall,
+            color: AppColors.onPrimary,
+          )
+        : null,
+  );
 }

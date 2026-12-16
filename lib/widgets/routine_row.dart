@@ -4,6 +4,7 @@ import 'package:homecleanhome/theme/app_colors.dart';
 import 'package:homecleanhome/theme/app_spacing.dart';
 import 'package:homecleanhome/theme/app_typography.dart';
 import 'package:homecleanhome/widgets/check_circle.dart';
+import 'package:homecleanhome/widgets/completion_burst.dart';
 
 /// 체크 원 + 제목/메타 + 오른쪽 보조 정보. 시트 안 목록의 한 줄.
 /// [onPostpone]/[onSkip] 을 주면 스와이프로 미루기(←)·건너뛰기(→)를 할 수 있다.
@@ -88,13 +89,22 @@ class RoutineRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      title,
-                      style: AppTypography.body.copyWith(
-                        color: done
-                            ? AppColors.textTertiary
-                            : AppColors.textPrimary,
-                        decoration: done ? TextDecoration.lineThrough : null,
+                    // 완료 모션이 끝날 때 취소선. 처음부터 완료면 바로 긋는다.
+                    TweenAnimationBuilder<double>(
+                      tween: Tween(end: done ? 1 : 0),
+                      duration: done && !MediaQuery.disableAnimationsOf(context)
+                          ? CompletionBurst.duration
+                          : Duration.zero,
+                      builder: (context, t, _) => Text(
+                        title,
+                        style: AppTypography.body.copyWith(
+                          color: t == 1
+                              ? AppColors.textTertiary
+                              : AppColors.textPrimary,
+                          decoration: t == 1
+                              ? TextDecoration.lineThrough
+                              : null,
+                        ),
                       ),
                     ),
                     if (meta case final m?)
@@ -109,12 +119,16 @@ class RoutineRow extends StatelessWidget {
         ),
       ),
     );
-    if (onPostpone == null && onSkip == null) return row;
+    // 완료하면 밀기가 꺼진다. key가 있는 행은 구조를 유지해야 완료 모션이 이어진다.
+    final canSwipe = onPostpone != null || onSkip != null;
+    if (!canSwipe && key == null) return row;
 
     return Dismissible(
       // 위 assert가 개발 중에 잡는다. 릴리스에서 키가 없어도 죽지 않게 하는 안전망.
       key: key ?? UniqueKey(),
-      direction: onPostpone != null && onSkip != null
+      direction: !canSwipe
+          ? DismissDirection.none
+          : onPostpone != null && onSkip != null
           ? DismissDirection.horizontal
           : onSkip != null
           ? DismissDirection.startToEnd
