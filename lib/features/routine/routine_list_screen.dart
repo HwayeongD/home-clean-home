@@ -170,7 +170,9 @@ class _Row extends StatelessWidget {
                   children: [
                     Text(routine.title, style: AppTypography.body),
                     Text(ruleLabel(routine), style: AppTypography.caption),
-                    if (isLargeText) due,
+                    // Row로 감싸야 배지가 줄 폭만큼 늘어나지 않는다.
+                    if (isLargeText)
+                      Row(mainAxisSize: MainAxisSize.min, children: [due]),
                   ],
                 ),
               ),

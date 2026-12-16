@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:homecleanhome/app.dart';
 import 'package:homecleanhome/features/home/home_providers.dart';
 import 'package:homecleanhome/widgets/app_tab_bar.dart';
+import 'package:homecleanhome/widgets/dday_badge.dart';
 import 'package:homecleanhome/widgets/fab.dart';
 import 'package:homecleanhome/widgets/segmented_control.dart';
 
@@ -120,6 +121,7 @@ void main() {
     await pumpList(tester, size: const Size(390, 844), textScale: 2);
 
     expect(tester.takeException(), isNull);
+    expect(tester.getSize(find.byType(DdayBadge).first).width, lessThan(195));
   });
 
   testWidgets('320 폭, 글자 200%에서도 카테고리 글자가 한 줄', (tester) async {
