@@ -8,6 +8,7 @@ import 'package:homecleanhome/features/home/home_list.dart';
 import 'package:homecleanhome/features/home/home_screen.dart';
 import 'package:homecleanhome/features/routine/routine_create_screen.dart';
 import 'package:homecleanhome/features/routine/routine_detail_screen.dart';
+import 'package:homecleanhome/features/routine/routine_list_screen.dart';
 import 'package:homecleanhome/widgets/app_tab_bar.dart';
 
 // 임시 화면: 탭마다 제목만 보인다. 실제 화면은 이후 이슈에서 교체한다.
@@ -74,9 +75,11 @@ final routerProvider = Provider<GoRouter>((ref) {
               routes: [
                 GoRoute(
                   path: t.path,
-                  builder: (context, state) => t.path == '/home'
-                      ? const HomeScreen()
-                      : _TabPlaceholder(t.label, isComingSoon: t.soon),
+                  builder: (context, state) => switch (t.path) {
+                    '/home' => const HomeScreen(),
+                    '/routines' => const RoutineListScreen(),
+                    _ => _TabPlaceholder(t.label, isComingSoon: t.soon),
+                  },
                 ),
               ],
             ),
