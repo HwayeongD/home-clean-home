@@ -83,10 +83,14 @@ class _ListViewState extends ConsumerState<_ListView> {
             style: AppTypography.display,
           ),
           const SizedBox(height: AppSpacing.lg),
-          SegmentedControl(
-            labels: _categoryLabels,
-            selectedIndex: _category,
-            onChanged: (i) => setState(() => _category = i),
+          // 5칸이라 글자가 더 커지면 '소모품'이 잘린다.
+          MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.2,
+            child: SegmentedControl(
+              labels: _categoryLabels,
+              selectedIndex: _category,
+              onChanged: (i) => setState(() => _category = i),
+            ),
           ),
           const SizedBox(height: AppSpacing.sm),
           AppFilterChipRow(

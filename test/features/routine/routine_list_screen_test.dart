@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -119,5 +120,20 @@ void main() {
     await pumpList(tester, size: const Size(390, 844), textScale: 2);
 
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('320 폭, 글자 200%에서도 카테고리 글자가 한 줄', (tester) async {
+    await pumpList(tester, size: const Size(320, 844), textScale: 2);
+
+    for (final label in ['전체', '청소', '소모품', '식물', '기타']) {
+      final text = tester.renderObject<RenderParagraph>(
+        find.descendant(of: segment(label), matching: find.byType(RichText)),
+      );
+      expect(
+        text.getMaxIntrinsicWidth(double.infinity),
+        lessThanOrEqualTo(text.size.width + 0.01),
+        reason: label,
+      );
+    }
   });
 }
