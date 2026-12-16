@@ -26,6 +26,14 @@ final homeListProvider = Provider<HomeList>(
   ),
 );
 
+final routineDetailProvider = Provider.family<RoutineDetail?, String>(
+  (ref, routineId) => buildRoutineDetail(
+    ref.watch(homeTasksProvider),
+    routineId,
+    ref.watch(todayProvider),
+  ),
+);
+
 class SpaceFilter extends Notifier<String?> {
   @override
   String? build() => null;
@@ -100,6 +108,65 @@ class HomeTasks extends Notifier<List<RoutineTask>> {
     ];
   }
 
+  /// 지난 날짜로 완료. 돌려주는 함수를 부르면 되돌린다. 열린 태스크가 아니면 아무것도 안 한다.
+  /// [date]가 [RoutineDetail.pastDoneRange] 밖이면 오류.
+  void Function() completeOn(String id, DateTime date) {
+    final task = _find(id);
+    if (task.status != TaskStatus.pending) return () {};
+    final day = dateOnly(date);
+    final range = buildRoutineDetail(
+      state,
+      task.routine.id,
+      ref.read(todayProvider),
+    )!.pastDoneRange;
+    if (range == null || day.isBefore(range.first) || day.isAfter(range.last)) {
+      throw ArgumentError.value(date, 'date', '고를 수 없는 날짜');
+    }
+    _close(
+      task.copyWith(status: TaskStatus.done, doneOn: day),
+      done: day,
+    );
+    return () => _restore(task);
+  }
+
+  /// 루틴 수정. 과거 기록은 두고, 주기·시작일이 바뀐 때만 열린 태스크를 다시 계산한다(docs/06 6절).
+  void updateRoutine(Routine routine) {
+    final own = state.where((t) => t.routine.id == routine.id);
+    if (own.isEmpty) return;
+    final old = own.last.routine;
+    final rescheduled =
+        old.ruleType != routine.ruleType ||
+        old.ruleInterval != routine.ruleInterval ||
+        dateOnly(old.startDate) != dateOnly(routine.startDate);
+    final last = own.where((t) => t.status != TaskStatus.pending).lastOrNull;
+    final next = calculateNextDue(
+      ruleType: routine.ruleType,
+      ruleInterval: routine.ruleInterval,
+      startDate: routine.startDate,
+      // 건너뛴 회차는 예정일이 기준(recordDate).
+      closed: last == null
+          ? null
+          : (scheduled: last.scheduledDate, done: last.recordDate),
+    );
+    state = [
+      for (final t in state)
+        if (t.routine.id != routine.id)
+          t
+        else if (rescheduled && t.status == TaskStatus.pending)
+          t.copyWith(routine: routine, scheduledDate: next, dueDate: next)
+        else
+          t.copyWith(routine: routine),
+    ];
+  }
+
+  /// 루틴과 기록을 모두 지운다.
+  void deleteRoutine(String routineId) {
+    state = [
+      for (final t in state)
+        if (t.routine.id != routineId) t,
+    ];
+  }
+
   RoutineTask _find(String id) => state.firstWhere((t) => t.id == id);
 
   /// [closed]로 바꾸고 다음 태스크를 연다.
@@ -126,7 +193,8 @@ class HomeTasks extends Notifier<List<RoutineTask>> {
   /// [task]를 되살리고, 그 뒤에 생긴 같은 루틴의 태스크는 버린다(열린 태스크는 항상 1개).
   void _restore(RoutineTask task) {
     final index = state.indexWhere((t) => t.id == task.id);
-    if (index < 0) return;
+    // 그 사이 지웠거나 수정한 루틴이면 되돌리지 않는다(옛 내용이 되살아남).
+    if (index < 0 || !identical(state[index].routine, task.routine)) return;
     state = [
       for (var i = 0; i < state.length; i++)
         if (i == index)

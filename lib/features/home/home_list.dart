@@ -53,14 +53,19 @@ class RoutineTask {
   final TaskStatus status;
   final DateTime? doneOn;
 
+  /// 이력에 적는 날짜: 완료는 완료일, 건너뜀은 그 회차 예정일.
+  DateTime get recordDate => doneOn ?? scheduledDate;
+
   RoutineTask copyWith({
+    Routine? routine,
+    DateTime? scheduledDate,
     DateTime? dueDate,
     TaskStatus? status,
     DateTime? doneOn,
   }) => RoutineTask(
     id: id,
-    routine: routine,
-    scheduledDate: scheduledDate,
+    routine: routine ?? this.routine,
+    scheduledDate: scheduledDate ?? this.scheduledDate,
     dueDate: dueDate ?? this.dueDate,
     status: status ?? this.status,
     doneOn: doneOn ?? this.doneOn,
@@ -128,5 +133,77 @@ HomeList buildHomeList(List<RoutineTask> tasks, DateTime now, {String? space}) {
     ],
     doneCount: current.where((t) => t.status == TaskStatus.done).length,
     totalCount: current.length,
+  );
+}
+
+/// 상세 화면(S06)이 보여줄 루틴 하나.
+class RoutineDetail {
+  const RoutineDetail({
+    required this.routine,
+    required this.openTask,
+    required this.doneToday,
+    required this.history,
+    required this.averageDays,
+    required this.pastDoneRange,
+  });
+
+  final Routine routine;
+  final RoutineTask openTask; // 다음 예정일 = openTask.dueDate
+  final RoutineTask? doneToday; // 있으면 "오늘 완료했어요"
+  final List<RoutineTask> history; // 완료·건너뜀, 최신순
+  final int? averageDays; // 완료 2번 미만이면 null
+
+  /// '지난 날짜로 완료'에서 고를 수 있는 범위. 고를 날짜가 없으면 null.
+  final ({DateTime first, DateTime last})? pastDoneRange;
+}
+
+/// 없는(지운) 루틴이면 null.
+RoutineDetail? buildRoutineDetail(
+  List<RoutineTask> tasks,
+  String routineId,
+  DateTime now,
+) {
+  final today = dateOnly(now);
+  final own = [
+    for (final t in tasks)
+      if (t.routine.id == routineId) t,
+  ];
+  if (own.isEmpty) return null;
+
+  // 날짜가 같으면 나중에 만든 것이 위. (List.sort는 순서를 보장하지 않아 번호로 가른다.)
+  final closed =
+      [
+        for (var i = 0; i < own.length; i++)
+          if (own[i].status != TaskStatus.pending) (i, own[i]),
+      ]..sort((a, b) {
+        final byDate = b.$2.recordDate.compareTo(a.$2.recordDate);
+        return byDate != 0 ? byDate : b.$1.compareTo(a.$1);
+      });
+  final history = [for (final (_, t) in closed) t];
+  final done = [
+    for (final t in history)
+      if (t.status == TaskStatus.done) t.doneOn!,
+  ];
+
+  final first = done.isEmpty
+      ? DateTime(today.year - 1, today.month, today.day)
+      : DateTime(done.first.year, done.first.month, done.first.day + 1);
+  final yesterday = DateTime(today.year, today.month, today.day - 1);
+  final open = own.firstWhere((t) => t.status == TaskStatus.pending);
+
+  return RoutineDetail(
+    routine: open.routine,
+    openTask: open,
+    doneToday: history
+        .where((t) => t.status == TaskStatus.done && t.doneOn == today)
+        .firstOrNull,
+    history: history,
+    // 간격들의 평균 = (마지막 - 처음) / (횟수 - 1).
+    averageDays: done.length < 2
+        ? null
+        : (overdueDays(done.last, done.first) / (done.length - 1)).round(),
+    pastDoneRange: first.isAfter(yesterday)
+        ? null
+        : (first: first, last: yesterday),
   );
 }

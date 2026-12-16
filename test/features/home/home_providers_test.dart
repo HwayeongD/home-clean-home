@@ -243,4 +243,164 @@ void main() {
       expect(c.read(homeTasksProvider).length, before);
     });
   });
+
+  group('상세: 이력과 평균', () {
+    test('최신순, 건너뜀 포함, 평균은 완료만', () {
+      final d = container().read(routineDetailProvider('drain'))!;
+
+      expect(
+        [for (final t in d.history) (t.recordDate, t.status)],
+        [
+          (DateTime(2026, 11, 30), TaskStatus.done),
+          (DateTime(2026, 11, 16), TaskStatus.skipped),
+          (DateTime(2026, 11, 2), TaskStatus.done),
+        ],
+      );
+      expect(d.averageDays, 28);
+      expect(d.openTask.dueDate, today);
+      expect(d.doneToday, isNull);
+    });
+
+    test('평균은 반올림, 완료 2번 미만이면 없음', () {
+      final c = container();
+      expect(c.read(routineDetailProvider('aircon'))!.averageDays, isNull);
+      // 11/23, 11/30, 12/7, 12/14 → 7일
+      c.read(homeTasksProvider.notifier).toggleDone('monstera#3');
+      expect(c.read(routineDetailProvider('monstera'))!.averageDays, 7);
+      // 냉장고: 11/14, 11/28, 12/14 → 15일
+      c.read(homeTasksProvider.notifier).toggleDone('fridge#2');
+      expect(c.read(routineDetailProvider('fridge'))!.averageDays, 15);
+    });
+
+    test('없는 루틴은 null', () {
+      expect(container().read(routineDetailProvider('nope')), isNull);
+    });
+  });
+
+  group('지난 날짜로 완료', () {
+    test('범위: 마지막 완료일 다음 날~어제, 기록 없으면 1년 전부터', () {
+      final c = container();
+      expect(c.read(routineDetailProvider('fridge'))!.pastDoneRange, (
+        first: DateTime(2026, 11, 29),
+        last: DateTime(2026, 12, 13),
+      ));
+      expect(
+        c.read(routineDetailProvider('aircon'))!.pastDoneRange!.first,
+        DateTime(2025, 12, 14),
+      );
+      expect(c.read(routineDetailProvider('laundry'))!.pastDoneRange, isNull);
+    });
+
+    test('그 날짜 기준으로 다음이 생기고, 되돌리기', () {
+      final c = container();
+      final before = c.read(homeTasksProvider).length;
+      final undo = c
+          .read(homeTasksProvider.notifier)
+          .completeOn('fridge#2', DateTime(2026, 12, 10));
+
+      final d = c.read(routineDetailProvider('fridge'))!;
+      expect(d.history.first.doneOn, DateTime(2026, 12, 10));
+      expect(d.openTask.dueDate, DateTime(2026, 12, 24));
+
+      undo();
+      expect(c.read(homeTasksProvider).length, before);
+    });
+
+    test('범위 밖 날짜는 오류', () {
+      final tasks = container().read(homeTasksProvider.notifier);
+      for (final date in [today, DateTime(2026, 11, 28)]) {
+        expect(() => tasks.completeOn('fridge#2', date), throwsArgumentError);
+      }
+    });
+  });
+
+  test('예정일 전에 완료하면 오늘 기준으로 다음이 생기고, 취소하면 원래대로', () {
+    final c = container();
+    final tasks = c.read(homeTasksProvider.notifier);
+    tasks.toggleDone('aircon#0'); // 예정 12/19
+
+    final d = c.read(routineDetailProvider('aircon'))!;
+    expect(d.doneToday!.id, 'aircon#0');
+    expect(d.openTask.dueDate, DateTime(2027, 3, 14));
+
+    tasks.toggleDone('aircon#0');
+    expect(
+      c.read(routineDetailProvider('aircon'))!.openTask.dueDate,
+      DateTime(2026, 12, 19),
+    );
+  });
+
+  group('수정·삭제', () {
+    Routine edit(Routine r, {String? title, int? interval, DateTime? start}) =>
+        Routine(
+          id: r.id,
+          title: title ?? r.title,
+          space: r.space,
+          category: r.category,
+          ruleType: r.ruleType,
+          ruleInterval: interval ?? r.ruleInterval,
+          startDate: start ?? r.startDate,
+          notifyTime: r.notifyTime,
+        );
+
+    RoutineDetail detail(ProviderContainer c, String id) =>
+        c.read(routineDetailProvider(id))!;
+
+    test('이름만 바꾸면 미뤄둔 날짜는 그대로', () {
+      final c = container();
+      final tasks = c.read(homeTasksProvider.notifier);
+      tasks.postpone('fridge#2');
+      tasks.updateRoutine(edit(detail(c, 'fridge').routine, title: '김치냉장고'));
+
+      final d = detail(c, 'fridge');
+      expect(d.openTask.dueDate, DateTime(2026, 12, 15));
+      expect({for (final t in d.history) t.routine.title}, {'김치냉장고'});
+    });
+
+    test('주기를 바꾸면 마지막으로 닫은 회차 기준으로 다시 계산', () {
+      final c = container();
+      c
+          .read(homeTasksProvider.notifier)
+          .updateRoutine(edit(detail(c, 'fridge').routine, interval: 3));
+
+      // 마지막 완료 11/28 + 3주
+      expect(detail(c, 'fridge').openTask.dueDate, DateTime(2026, 12, 19));
+      expect(detail(c, 'fridge').history.length, 2);
+    });
+
+    test('기록이 없으면 새 시작일이 예정일', () {
+      final c = container();
+      final start = DateTime(2026, 12, 20);
+      c
+          .read(homeTasksProvider.notifier)
+          .updateRoutine(edit(detail(c, 'aircon').routine, start: start));
+
+      expect(detail(c, 'aircon').openTask.dueDate, start);
+    });
+
+    test('수정한 뒤의 되돌리기는 무시', () {
+      final c = container();
+      final tasks = c.read(homeTasksProvider.notifier);
+      final undo = tasks.skip('fridge#2');
+      tasks.updateRoutine(edit(detail(c, 'fridge').routine, title: '새 이름'));
+      final after = c.read(homeTasksProvider);
+
+      undo();
+      expect(c.read(homeTasksProvider), same(after));
+    });
+
+    test('삭제하면 기록까지 사라지고, 되돌리기로 살아나지 않는다', () {
+      final c = container();
+      final tasks = c.read(homeTasksProvider.notifier);
+      final undo = tasks.skip('fridge#2');
+      tasks.deleteRoutine('fridge');
+      undo();
+
+      expect(c.read(routineDetailProvider('fridge')), isNull);
+      expect(
+        c.read(homeTasksProvider).where((t) => t.routine.id == 'fridge'),
+        isEmpty,
+      );
+    });
+  });
 }
