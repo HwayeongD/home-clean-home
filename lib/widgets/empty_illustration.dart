@@ -61,7 +61,11 @@ class EmptyIllustration extends StatelessWidget {
 
 /// 루틴이 하나도 없을 때의 시트 본문(홈·루틴 목록).
 const noRoutineBody = Center(
-  child: SingleChildScrollView(child: EmptyIllustration.noRoutine()),
+  child: SingleChildScrollView(
+    // 마지막 문구가 추가 버튼에 가리지 않게.
+    padding: EdgeInsets.only(bottom: AppSpacing.fab),
+    child: EmptyIllustration.noRoutine(),
+  ),
 );
 
 Paint _fill(Color color) => Paint()..color = color;
