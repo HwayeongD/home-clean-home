@@ -283,15 +283,14 @@ void main() {
   });
 
   testWidgets('루틴이 하나도 없으면 일러스트, 낮은 화면·큰 글자에서도 넘치지 않는다', (tester) async {
-    final container = await pumpHome(tester);
+    final container = await pumpHome(
+      tester,
+      size: const Size(640, 360),
+      textScale: 2,
+    );
     container.read(homeTasksProvider.notifier).replaceAll(const [
       '거실',
     ], const []);
-    tester.view.physicalSize = const Size(640, 360);
-    tester.view.devicePixelRatio = 1;
-    tester.platformDispatcher.textScaleFactorTestValue = 2;
-    addTearDown(tester.view.reset);
-    addTearDown(tester.platformDispatcher.clearAllTestValues);
     await tester.pumpAndSettle();
 
     expect(find.byType(EmptyIllustration), findsOneWidget);
