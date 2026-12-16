@@ -31,6 +31,7 @@ Future<(ProviderContainer, List<Uri>)> pumpDetail(
   final container = ProviderContainer(
     overrides: [
       todayProvider.overrideWithValue(today),
+      startLocationProvider.overrideWithValue('/home'),
       openUrlProvider.overrideWithValue((url) async {
         opened.add(url);
         if (throws) throw Exception('no app');

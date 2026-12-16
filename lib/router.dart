@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:homecleanhome/features/gallery/gallery_screen.dart';
 import 'package:homecleanhome/features/home/home_list.dart';
 import 'package:homecleanhome/features/home/home_screen.dart';
+import 'package:homecleanhome/features/onboarding/onboarding_screen.dart';
 import 'package:homecleanhome/features/routine/routine_create_screen.dart';
 import 'package:homecleanhome/features/routine/routine_detail_screen.dart';
 import 'package:homecleanhome/features/routine/routine_list_screen.dart';
@@ -34,11 +35,16 @@ const _tabs = [
   (path: '/my', label: '마이', icon: Icons.person_outline, soon: false),
 ];
 
+// shortcut: DB가 없어 켤 때마다 온보딩부터. DB 연결 때 "처음 한 번만"으로 바꾼다.
+// 테스트는 '/home'으로 바꿔 홈에서 시작한다.
+final startLocationProvider = Provider<String>((ref) => '/onboarding');
+
 // Provider로 만들어 ProviderScope마다 새 라우터가 생기게 한다(테스트끼리 탭 상태가 섞이지 않음).
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
-    initialLocation: '/home',
+    initialLocation: ref.watch(startLocationProvider),
     routes: [
+      GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingScreen()),
       // 개발용 컴포넌트 갤러리(탭 밖). 릴리스 빌드에는 등록되지 않는다.
       if (kDebugMode)
         GoRoute(path: '/gallery', builder: (_, _) => const GalleryScreen()),

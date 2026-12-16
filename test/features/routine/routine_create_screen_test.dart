@@ -19,7 +19,10 @@ Future<ProviderContainer> pumpCreate(WidgetTester tester) async {
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final container = ProviderContainer(
-    overrides: [todayProvider.overrideWithValue(today)],
+    overrides: [
+      todayProvider.overrideWithValue(today),
+      startLocationProvider.overrideWithValue('/home'),
+    ],
   );
   addTearDown(container.dispose);
   await tester.pumpWidget(
