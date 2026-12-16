@@ -46,6 +46,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
   var _date = DateTime.now();
   var _time = const TimeOfDay(hour: 9, minute: 0);
   String? _space;
+  var _done = false;
 
   Future<void> _pickDate() async {
     final today = DateUtils.dateOnly(DateTime.now());
@@ -115,6 +116,13 @@ class _GalleryScreenState extends State<GalleryScreen> {
             title: '정수기 필터 교체',
             meta: '주방 · 6개월마다',
             trailing: DdayBadge('D-3'),
+          ),
+          RoutineRow(
+            key: const ValueKey('burst'),
+            title: '눌러서 완료해 보세요',
+            meta: '완료 모션',
+            state: _done ? CheckState.done : CheckState.todo,
+            onCheck: () => setState(() => _done = !_done),
           ),
           const RoutineRow(
             title: '침구 세탁',
