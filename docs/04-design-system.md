@@ -54,7 +54,11 @@
 
 - 블루와 라벤더는 색상이 가까워서(약 225° / 250°) 색만으로는 잘 구분되지 않는다(적록색약에게는 더 그렇다). 역할은 **모양과 밝기**로 나눈다: 누르는 것은 채운 면·굵은 글씨, 꾸미는 것은 연한 면·일러스트.
 - 일러스트는 장식이므로 스크린리더에서 숨긴다(`ExcludeSemantics`).
-- 앱 아이콘은 블루 바탕 + 흰 집 선 + 라벤더 거품(A안)을 권장안으로 둔다. (확정 전)
+- 앱 아이콘은 **블루 바탕 + 흰 집 선 + 라벤더 거품(A안)으로 확정**(2026-12-16). 원본은 `docs/assets/app-icon.svg`.
+  - iOS: `ios/Runner/Assets.xcassets/AppIcon.appiconset/`에 원본에서 뽑은 PNG(모서리는 시스템이 둥글림, 투명 없음).
+  - Android 8+: 적응형 아이콘(`mipmap-anydpi-v26/ic_launcher.xml`). 배경 `primary` 색, 전경·테마 아이콘(Android 13 단색)은 `drawable/`의 벡터. 원본 좌표를 0.62배로 줄여 마스크(원·둥근 사각)에 잘리지 않게 한다.
+  - Android 7 이하: `mipmap-*/ic_launcher.png`(둥근 사각 PNG).
+  - 아이콘을 바꿀 때는 원본 SVG를 고치고 위 파일을 모두 다시 뽑는다.
 
 ## 타이포그래피 (Noto Sans KR)
 

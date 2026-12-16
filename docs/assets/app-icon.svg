@@ -1,0 +1,9 @@
+<!-- HOME CLEAN HOME 앱 아이콘 원본 (A안: 블루 바탕 + 흰 집 선 + 라벤더 거품). 1024 PNG·안드로이드 벡터는 이 파일에서 만든다. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 120 120">
+  <rect width="120" height="120" fill="#2D5BD7"/>
+  <path d="M30 60 L60 36 L90 60" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M39 55 V86 H81 V55" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="86" cy="30" r="9" fill="#C9BEF3"/>
+  <circle cx="99" cy="44" r="5" fill="#EFEBFC"/>
+  <circle cx="72" cy="21" r="4.5" fill="#EFEBFC"/>
+</svg>
