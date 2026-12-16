@@ -28,7 +28,8 @@ List<RoutineTask> dummyTasks(DateTime today) {
       category: category,
       ruleType: ruleType,
       ruleInterval: interval,
-      startDate: day(past.isEmpty ? due - 28 : past.first.at),
+      // 기록이 없으면 첫 회차라 시작일 = 예정일.
+      startDate: day(past.isEmpty ? due : past.first.at),
       notifyTime: Duration(hours: hour),
     );
     return [

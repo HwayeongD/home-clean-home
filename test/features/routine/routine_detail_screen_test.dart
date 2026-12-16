@@ -271,4 +271,61 @@ void main() {
     expect(find.text('오늘 할 일 2개 남았어요'), findsOneWidget);
     expect(find.text('냉장고 정리'), findsNothing);
   });
+
+  testWidgets('수정: 이름만 바꾸면 나머지 값은 모두 그대로', (tester) async {
+    final (c, _) = await pumpDetail(tester, null);
+    c
+        .read(homeTasksProvider.notifier)
+        .addRoutine(
+          Routine(
+            id: 'x',
+            title: '샤워기 필터',
+            space: '주방',
+            category: RoutineCategory.supply,
+            ruleType: RuleType.everyNMonths,
+            ruleInterval: 3,
+            startDate: DateTime(2026, 12, 20),
+            notifyTime: const Duration(hours: 21, minutes: 30),
+            notifyEnabled: false,
+            notifyAdvanceDays: 3,
+            memo: '규격 A',
+            purchaseUrl: 'https://example.com/filter',
+          ),
+        );
+    c.read(routerProvider).push('/routines/x');
+    await tester.pumpAndSettle();
+
+    await openMenu(tester, '수정');
+    await tester.enterText(find.byType(TextField).first, '새 이름');
+    await tap(tester, '루틴 저장');
+
+    final r = detail(c, 'x').routine;
+    expect(
+      (r.title, r.space, r.category, r.ruleType, r.ruleInterval, r.startDate),
+      (
+        '새 이름',
+        '주방',
+        RoutineCategory.supply,
+        RuleType.everyNMonths,
+        3,
+        DateTime(2026, 12, 20),
+      ),
+    );
+    expect(
+      (r.notifyEnabled, r.notifyTime, r.notifyAdvanceDays),
+      (false, const Duration(hours: 21, minutes: 30), 3),
+    );
+    expect((r.memo, r.purchaseUrl), ('규격 A', 'https://example.com/filter'));
+  });
+
+  testWidgets('더미: 기록 없는 루틴의 주기를 바꿔도 예정일이 과거로 가지 않는다', (tester) async {
+    final (c, _) = await pumpDetail(tester, '제품 보기');
+
+    await openMenu(tester, '수정');
+    await tester.tap(find.byIcon(Icons.add).first);
+    await tester.pump();
+    await tap(tester, '루틴 저장');
+
+    expect(detail(c, 'purifier').openTask.dueDate, DateTime(2026, 12, 17));
+  });
 }
