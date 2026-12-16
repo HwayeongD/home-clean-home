@@ -210,4 +210,65 @@ void main() {
 
     expect(tester.takeException(), isNull);
   });
+
+  Future<void> openMenu(WidgetTester tester, String item) async {
+    await tester.tap(find.byTooltip('더보기'));
+    await tester.pumpAndSettle();
+    await tap(tester, item);
+  }
+
+  testWidgets('수정: 값이 채워진 화면에서 저장하면 반영되고 기록은 남는다', (tester) async {
+    final (c, _) = await pumpDetail(tester, '냉장고 정리');
+    final before = detail(c, 'fridge');
+
+    await openMenu(tester, '수정');
+    expect(find.text('루틴 수정'), findsOneWidget);
+    expect(find.text('템플릿으로 시작하기'), findsNothing);
+    expect(find.textContaining('다음 예정일'), findsNothing);
+    await tester.enterText(find.byType(TextField).first, '김치냉장고');
+    await tap(tester, '루틴 저장');
+
+    final after = detail(c, 'fridge');
+    expect(after.routine.title, '김치냉장고');
+    // 이름만 바꿨으니 지난 시작일과 예정일은 그대로.
+    expect(after.routine.startDate, before.routine.startDate);
+    expect(after.openTask.dueDate, before.openTask.dueDate);
+    expect(after.history.length, 2);
+    expect(find.text('김치냉장고'), findsOneWidget);
+    expect(find.text('루틴을 수정했어요'), findsOneWidget);
+  });
+
+  testWidgets('수정: 지난 시작일은 휠을 열었다 닫아도 그대로 고를 수 있다', (tester) async {
+    final (c, _) = await pumpDetail(tester, '냉장고 정리');
+    final start = detail(c, 'fridge').routine.startDate;
+
+    await openMenu(tester, '수정');
+    await tap(tester, '시작일');
+    await tester.tap(find.text('완료').last);
+    await tester.pumpAndSettle();
+    await tap(tester, '루틴 저장');
+
+    expect(detail(c, 'fridge').routine.startDate, start);
+  });
+
+  testWidgets('삭제: 취소하면 그대로, 확인하면 기록까지 지우고 홈으로', (tester) async {
+    final (c, _) = await pumpDetail(tester, '냉장고 정리');
+
+    await openMenu(tester, '삭제');
+    expect(find.text('기록도 함께 지워져요'), findsOneWidget);
+    await tap(tester, '취소');
+    expect(c.read(routineDetailProvider('fridge')), isNotNull);
+
+    await openMenu(tester, '삭제');
+    await tester.tap(find.widgetWithText(TextButton, '삭제'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    // 닫히는 동안 '없는 루틴' 화면이 번쩍이지 않는다.
+    expect(find.text('없는 루틴이에요'), findsNothing);
+    await tester.pumpAndSettle();
+
+    expect(c.read(routineDetailProvider('fridge')), isNull);
+    expect(find.text('오늘 할 일 2개 남았어요'), findsOneWidget);
+    expect(find.text('냉장고 정리'), findsNothing);
+  });
 }

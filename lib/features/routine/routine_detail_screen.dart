@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:homecleanhome/features/home/home_list.dart';
@@ -9,6 +10,7 @@ import 'package:homecleanhome/features/routine/schedule.dart';
 import 'package:homecleanhome/theme/app_colors.dart';
 import 'package:homecleanhome/theme/app_spacing.dart';
 import 'package:homecleanhome/theme/app_typography.dart';
+import 'package:homecleanhome/widgets/option_sheet.dart';
 import 'package:homecleanhome/widgets/outline_pill_button.dart';
 import 'package:homecleanhome/widgets/primary_button.dart';
 import 'package:homecleanhome/widgets/screen_scaffold.dart';
@@ -48,14 +50,23 @@ class RoutineDetailScreen extends StatelessWidget {
   }
 }
 
-class _DetailView extends ConsumerWidget {
+class _DetailView extends ConsumerStatefulWidget {
   const _DetailView(this.routineId);
 
   final String routineId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final detail = ref.watch(routineDetailProvider(routineId));
+  ConsumerState<_DetailView> createState() => _DetailViewState();
+}
+
+class _DetailViewState extends ConsumerState<_DetailView> {
+  RoutineDetail? _last;
+
+  @override
+  Widget build(BuildContext context) {
+    // 삭제하고 화면이 닫히는 동안에는 마지막 내용을 그대로 보여준다.
+    final detail = _last =
+        ref.watch(routineDetailProvider(widget.routineId)) ?? _last;
     if (detail == null) {
       return const ScreenScaffold(
         header: _TopBar(''),
@@ -125,9 +136,10 @@ class _HistoryRow extends StatelessWidget {
 }
 
 class _TopBar extends StatelessWidget {
-  const _TopBar(this.title);
+  const _TopBar(this.title, {this.onMore});
 
   final String title;
+  final VoidCallback? onMore;
 
   @override
   Widget build(BuildContext context) {
@@ -145,7 +157,14 @@ class _TopBar extends StatelessWidget {
             style: AppTypography.title,
           ),
         ),
-        const SizedBox(width: AppSpacing.minTouch), // 제목을 가운데에 두는 빈칸
+        if (onMore == null)
+          const SizedBox(width: AppSpacing.minTouch) // 제목을 가운데에 두는 빈칸
+        else
+          IconButton(
+            tooltip: '더보기',
+            icon: const Icon(Icons.more_horiz),
+            onPressed: onMore,
+          ),
       ],
     );
   }
@@ -249,10 +268,54 @@ class _Header extends ConsumerWidget {
       if (store != null) await openLink(storeSearchUrl(store, routine.title));
     }
 
+    Future<void> edit() async {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      final saved = await context.push<bool>(
+        '/routines/${routine.id}/edit',
+        extra: routine,
+      );
+      if (saved == true && context.mounted) notify('루틴을 수정했어요');
+    }
+
+    Future<void> delete() async {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('루틴을 삭제할까요?'),
+          content: const Text('기록도 함께 지워져요'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text('취소'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              style: TextButton.styleFrom(foregroundColor: AppColors.danger),
+              child: const Text('삭제'),
+            ),
+          ],
+        ),
+      );
+      if (ok != true || !context.mounted) return;
+      context.go('/home');
+      tasks.deleteRoutine(routine.id);
+    }
+
+    Future<void> more() async {
+      final picked = await showOptionSheet(
+        context,
+        title: routine.title,
+        options: const ['수정', '삭제'],
+      );
+      if (!context.mounted) return;
+      if (picked == '수정') await edit();
+      if (picked == '삭제') await delete();
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _TopBar(routine.title),
+        _TopBar(routine.title, onMore: more),
         const SizedBox(height: AppSpacing.sm),
         Text(
           '${routine.space} · ${ruleLabel(routine)}',
