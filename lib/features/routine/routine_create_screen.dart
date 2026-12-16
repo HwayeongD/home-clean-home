@@ -63,7 +63,7 @@ bool _isValidUrl(String s) {
 }
 
 /// S05 루틴 등록. 저장하면 true 를 돌려주며 닫힌다.
-/// 수정 모드는 아직 없다. [initial]로 초기값만 받을 수 있게 열어 둔다(S06 때 "루틴 수정"으로 붙인다).
+/// [initial]을 주면 그 루틴의 수정 화면이 된다.
 class RoutineCreateScreen extends ConsumerStatefulWidget {
   const RoutineCreateScreen({super.key, this.initial});
 
@@ -153,24 +153,24 @@ class _RoutineCreateScreenState extends ConsumerState<RoutineCreateScreen> {
 
   void _save() {
     final memo = _memo.text.trim();
-    ref
-        .read(homeTasksProvider.notifier)
-        .addRoutine(
-          Routine(
-            id: 'new-${DateTime.now().microsecondsSinceEpoch}',
-            title: _name.text.trim(),
-            space: _space!,
-            category: _category,
-            ruleType: _units[_unit].rule,
-            ruleInterval: _interval,
-            startDate: _startDate,
-            notifyTime: Duration(hours: _time.hour, minutes: _time.minute),
-            notifyEnabled: _notify,
-            notifyAdvanceDays: _advanceDays[_advance],
-            memo: memo.isEmpty ? null : memo,
-            purchaseUrl: _isSupply && _urlText.isNotEmpty ? _urlText : null,
-          ),
-        );
+    final routine = Routine(
+      id: widget.initial?.id ?? 'new-${DateTime.now().microsecondsSinceEpoch}',
+      title: _name.text.trim(),
+      space: _space!,
+      category: _category,
+      ruleType: _units[_unit].rule,
+      ruleInterval: _interval,
+      startDate: _startDate,
+      notifyTime: Duration(hours: _time.hour, minutes: _time.minute),
+      notifyEnabled: _notify,
+      notifyAdvanceDays: _advanceDays[_advance],
+      memo: memo.isEmpty ? null : memo,
+      purchaseUrl: _isSupply && _urlText.isNotEmpty ? _urlText : null,
+    );
+    final tasks = ref.read(homeTasksProvider.notifier);
+    widget.initial == null
+        ? tasks.addRoutine(routine)
+        : tasks.updateRoutine(routine);
     Navigator.of(context).pop(true);
   }
 
@@ -205,10 +205,12 @@ class _RoutineCreateScreenState extends ConsumerState<RoutineCreateScreen> {
   }
 
   Future<void> _pickStartDate() async {
+    // 수정할 때는 원래의 지난 시작일을 그대로 둘 수 있게 거기부터 고른다.
+    final original = widget.initial?.startDate;
     final picked = await showDateWheelSheet(
       context,
       initial: _startDate,
-      min: _today,
+      min: original != null && original.isBefore(_today) ? original : _today,
       max: DateTime(_today.year + 1, _today.month, _today.day),
     );
     if (picked != null) _edit(() => _startDate = dateOnly(picked));
@@ -240,6 +242,7 @@ class _RoutineCreateScreenState extends ConsumerState<RoutineCreateScreen> {
       },
       child: ScreenScaffold(
         header: _Header(
+          isEditing: widget.initial != null,
           selectedTemplate: _template,
           onTemplate: _applyTemplate,
         ),
@@ -307,12 +310,14 @@ class _RoutineCreateScreenState extends ConsumerState<RoutineCreateScreen> {
               value: '${_startDate.month}월 ${_startDate.day}일',
               onTap: _pickStartDate,
             ),
-            _Padded(
-              child: Text(
-                '다음 예정일: ${preview.map((d) => '${d.month}월 ${d.day}일').join(', ')}',
-                style: AppTypography.caption,
+            // 수정할 때의 예정일은 완료 기록에 달려 있어 시작일 기준 미리보기를 숨긴다.
+            if (widget.initial == null)
+              _Padded(
+                child: Text(
+                  '다음 예정일: ${preview.map((d) => '${d.month}월 ${d.day}일').join(', ')}',
+                  style: AppTypography.caption,
+                ),
               ),
-            ),
             const SectionHeader('알림'),
             _Padded(
               child: Row(
@@ -394,7 +399,13 @@ class _Padded extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.selectedTemplate, required this.onTemplate});
+  const _Header({
+    required this.isEditing,
+    required this.selectedTemplate,
+    required this.onTemplate,
+  });
+
+  final bool isEditing;
 
   final int? selectedTemplate;
   final ValueChanged<int> onTemplate;
@@ -411,9 +422,9 @@ class _Header extends StatelessWidget {
               icon: const Icon(Icons.arrow_back),
               onPressed: () => Navigator.of(context).maybePop(),
             ),
-            const Expanded(
+            Expanded(
               child: Text(
-                '루틴 추가',
+                isEditing ? '루틴 수정' : '루틴 추가',
                 textAlign: TextAlign.center,
                 style: AppTypography.title,
               ),
@@ -421,14 +432,17 @@ class _Header extends StatelessWidget {
             const SizedBox(width: AppSpacing.minTouch), // 제목을 가운데에 두는 빈칸
           ],
         ),
-        const SizedBox(height: AppSpacing.sm),
-        const Text('템플릿으로 시작하기', style: AppTypography.caption),
-        AppFilterChipRow(
-          labels: [for (final t in _templates) t.chip],
-          selectedIndex: selectedTemplate ?? -1,
-          onSelected: onTemplate,
-          selectedColor: AppColors.primary,
-        ),
+        // 템플릿은 입력한 값을 덮어쓰므로 새로 만들 때만.
+        if (!isEditing) ...[
+          const SizedBox(height: AppSpacing.sm),
+          const Text('템플릿으로 시작하기', style: AppTypography.caption),
+          AppFilterChipRow(
+            labels: [for (final t in _templates) t.chip],
+            selectedIndex: selectedTemplate ?? -1,
+            onSelected: onTemplate,
+            selectedColor: AppColors.primary,
+          ),
+        ],
       ],
     );
   }
