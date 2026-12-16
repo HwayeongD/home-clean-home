@@ -11,6 +11,7 @@ import 'package:homecleanhome/theme/app_spacing.dart';
 import 'package:homecleanhome/theme/app_typography.dart';
 import 'package:homecleanhome/widgets/app_filter_chip.dart';
 import 'package:homecleanhome/widgets/dday_badge.dart';
+import 'package:homecleanhome/widgets/empty_illustration.dart';
 import 'package:homecleanhome/widgets/fab.dart';
 import 'package:homecleanhome/widgets/screen_scaffold.dart';
 import 'package:homecleanhome/widgets/section_header.dart';
@@ -101,12 +102,11 @@ class _ListViewState extends ConsumerState<_ListView> {
           ),
         ],
       ),
-      body: shown.isEmpty
-          ? Center(
-              child: Text(
-                all.isEmpty ? '' : '조건에 맞는 루틴이 없어요',
-                style: AppTypography.bodyRegular,
-              ),
+      body: all.isEmpty
+          ? noRoutineBody
+          : shown.isEmpty
+          ? const Center(
+              child: Text('조건에 맞는 루틴이 없어요', style: AppTypography.bodyRegular),
             )
           : ListView(
               // 마지막 행이 추가 버튼에 가리지 않게.

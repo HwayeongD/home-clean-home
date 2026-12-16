@@ -8,6 +8,7 @@ import 'package:homecleanhome/features/home/home_task_row.dart';
 import 'package:homecleanhome/theme/app_spacing.dart';
 import 'package:homecleanhome/theme/app_typography.dart';
 import 'package:homecleanhome/widgets/app_filter_chip.dart';
+import 'package:homecleanhome/widgets/empty_illustration.dart';
 import 'package:homecleanhome/widgets/fab.dart';
 import 'package:homecleanhome/widgets/progress_summary.dart';
 import 'package:homecleanhome/widgets/screen_scaffold.dart';
@@ -41,11 +42,15 @@ class _HomeView extends ConsumerWidget {
     final list = ref.watch(homeListProvider);
     final isEmpty =
         list.overdue.isEmpty && list.today.isEmpty && list.upcoming.isEmpty;
+    final noRoutine = ref.watch(homeTasksProvider.select((t) => t.isEmpty));
+    final allDone = list.totalCount > 0 && list.remainingCount == 0;
 
     return ScreenScaffold(
       fab: Fab(onPressed: () => _addRoutine(context)),
       header: const _Header(),
-      body: isEmpty
+      body: noRoutine
+          ? noRoutineBody
+          : isEmpty && !allDone
           ? const Center(
               child: Text('지금은 할 일이 없어요', style: AppTypography.bodyRegular),
             )
@@ -53,21 +58,27 @@ class _HomeView extends ConsumerWidget {
               // 마지막 행이 추가 버튼에 가리지 않게.
               padding: const EdgeInsets.only(bottom: AppSpacing.fab * 2),
               children: [
-                for (final (title, tasks) in [
-                  ('할 때 된 일', list.overdue),
-                  ('오늘', list.today),
-                  ('다가오는 일', list.upcoming),
-                ])
-                  if (tasks.isNotEmpty) ...[
-                    SectionHeader(title),
-                    for (final RoutineTask t in tasks)
-                      HomeTaskRow(t, key: ValueKey(t.id)),
-                  ],
+                ..._section('할 때 된 일', list.overdue),
+                ..._section('오늘', list.today),
+                // 위에 넣으면 방금 체크한 행이 밀려나서, 끝낸 일 아래에 둔다.
+                if (allDone)
+                  const EmptyIllustration(
+                    IllustrationKind.allDone,
+                    message: '푹 쉬세요.',
+                  ),
+                ..._section('다가오는 일', list.upcoming),
               ],
             ),
     );
   }
 }
+
+List<Widget> _section(String title, List<RoutineTask> tasks) => [
+  if (tasks.isNotEmpty) ...[
+    SectionHeader(title),
+    for (final t in tasks) HomeTaskRow(t, key: ValueKey(t.id)),
+  ],
+];
 
 class _Header extends ConsumerWidget {
   const _Header();

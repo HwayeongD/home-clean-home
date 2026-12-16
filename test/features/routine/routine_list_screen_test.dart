@@ -3,6 +3,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:homecleanhome/widgets/empty_illustration.dart';
+
 import 'package:homecleanhome/app.dart';
 import 'package:homecleanhome/features/home/home_list.dart';
 import 'package:homecleanhome/features/home/home_providers.dart';
@@ -121,6 +123,7 @@ void main() {
 
     expect(find.text('아직 루틴이 없어요'), findsOneWidget);
     expect(find.text('조건에 맞는 루틴이 없어요'), findsNothing);
+    expect(find.byType(EmptyIllustration), findsOneWidget);
   });
 
   testWidgets('390x844, 글자 200%에서도 넘치지 않는다', (tester) async {
