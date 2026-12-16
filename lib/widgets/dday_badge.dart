@@ -26,7 +26,7 @@ class DdayBadge extends StatelessWidget {
       child: Text(
         text,
         style: AppTypography.micro
-            .copyWith(color: AppColors.primary)
+            .copyWith(color: AppColors.lavenderText)
             .weight(FontWeight.w700),
       ),
     );

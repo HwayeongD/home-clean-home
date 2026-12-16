@@ -5,6 +5,8 @@ abstract final class AppColors {
   static const primary = Color(0xFF2D5BD7);
   static const primaryPressed = Color(0xFF2249B0);
   static const lavender = Color(0xFF8E7CE0);
+  // 일러스트 면·완료 모션 거품 전용. 텍스트·테두리·UI 상태에는 쓰지 않는다.
+  static const lavenderMid = Color(0xFFC9BEF3);
   static const lavenderSoft = Color(0xFFEFEBFC);
   static const lavenderTrack = Color(0xFFE5E0FA);
   static const lavenderBorder = Color(0xFFD6CDF5);
