@@ -12,7 +12,7 @@ final homeTasksProvider = NotifierProvider<HomeTasks, List<RoutineTask>>(
   HomeTasks.new,
 );
 
-final spacesProvider = Provider<List<String>>((ref) => dummySpaces);
+final spacesProvider = NotifierProvider<Spaces, List<String>>(Spaces.new);
 
 /// 선택한 공간. null이면 전체.
 final spaceFilterProvider = NotifierProvider<SpaceFilter, String?>(
@@ -40,6 +40,13 @@ class SpaceFilter extends Notifier<String?> {
   String? build() => null;
 
   void select(String? space) => state = space;
+}
+
+class Spaces extends Notifier<List<String>> {
+  @override
+  List<String> build() => dummySpaces;
+
+  void replace(List<String> spaces) => state = List.unmodifiable(spaces);
 }
 
 class HomeTasks extends Notifier<List<RoutineTask>> {
@@ -107,6 +114,14 @@ class HomeTasks extends Notifier<List<RoutineTask>> {
         dueDate: first,
       ),
     ];
+  }
+
+  /// 온보딩 결과: 공간과 루틴을 통째로 바꾸고 공간 필터를 '전체'로 되돌린다.
+  void replaceAll(List<String> spaces, List<Routine> routines) {
+    ref.read(spacesProvider.notifier).replace(spaces);
+    ref.read(spaceFilterProvider.notifier).select(null);
+    state = [];
+    routines.forEach(addRoutine);
   }
 
   /// 지난 날짜로 완료. 돌려주는 함수를 부르면 되돌린다. 열린 태스크가 아니면 아무것도 안 한다.
