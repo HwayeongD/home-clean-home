@@ -20,6 +20,7 @@
 | `primary` | `#2D5BD7` | 버튼, 선택 상태, 진행 바, 활성 탭, 링크 |
 | `primaryPressed` | `#2249B0` | 눌림 |
 | `lavender` | `#8E7CE0` | 그래픽·일러스트 포인트 (텍스트로 쓰지 않음, 대비 부족) |
+| `lavenderMid` | `#C9BEF3` | 일러스트 면, 완료 모션 거품 (2026-12-16 추가. 텍스트·테두리·UI 상태 표시에는 쓰지 않음) |
 | `lavenderSoft` | `#EFEBFC` | 배지·D-day 원·강조 배경 |
 | `lavenderTrack` | `#E5E0FA` | 진행 바 트랙 |
 | `lavenderBorder` | `#D6CDF5` | 보조 버튼(아웃라인 칩) 테두리 |
@@ -37,6 +38,23 @@
 **시안에서 고칠 점:** 시안의 회색들(`#5E6B68`, `#6B7673`, `#7D8885`, `#C8D3D0`, `#DDE3E1`, `#3D4946`)은 이전 틸 시안에서 남은 **초록 기운 회색**이다. 위 표의 블루그레이 값(`textSecondary`, `textTertiary`, `outline`)으로 바꿔서 구현한다.
 
 대비: `primary`/흰색 약 5.9:1, `textSecondary`/흰색 약 6:1로 본문 가능. `lavender`는 흰 배경 텍스트로 쓰지 않는다.
+
+### 라벤더 사용 원칙 (2026-12-16)
+
+> 예시 아트보드: https://claude.ai/artifact/V43Giqgd4Xb3eCGfDbhfW6 ("라벤더 사용 예시", "비교 · 홈 모두 완료", "비교 · 루틴 없는 빈 화면")
+
+블루는 누르는 것, 라벤더는 기억에 남는 순간. 라벤더를 연한 틴트로 화면 곳곳에 흩뿌리지 않고 아래 순간에 몰아서 쓴다.
+
+| 쓰는 곳 | 쓰는 토큰 |
+|---|---|
+| 완료 모션의 거품 | `lavender`, `lavenderMid` |
+| "오늘 할 일을 다 했어요" 일러스트, 루틴 없는 빈 화면 일러스트 | `lavenderSoft`(면), `lavenderMid`(면), `lavender`(포인트), `lavenderText`(선) |
+| 온보딩 첫 화면, 앱 아이콘의 거품 | `lavenderMid`, `lavenderSoft` |
+| D-day 배지 | `lavenderSoft` 배경 + `lavenderText` 글자 |
+
+- 블루와 라벤더는 색상이 가까워서(약 225° / 250°) 색만으로는 잘 구분되지 않는다(적록색약에게는 더 그렇다). 역할은 **모양과 밝기**로 나눈다: 누르는 것은 채운 면·굵은 글씨, 꾸미는 것은 연한 면·일러스트.
+- 일러스트는 장식이므로 스크린리더에서 숨긴다(`ExcludeSemantics`).
+- 앱 아이콘은 블루 바탕 + 흰 집 선 + 라벤더 거품(A안)을 권장안으로 둔다. (확정 전)
 
 ## 타이포그래피 (Noto Sans KR)
 
@@ -67,8 +85,10 @@
 | `AppFilterChip` | 선택 시 `textPrimary` 배경 + 흰 글자, 미선택 `surfaceMuted`. 가로 스크롤 |
 | `SegmentedControl` | `surfaceMuted` 트랙 안에 흰 알약. 선택 글자 `primary` 굵게 |
 | `RoutineRow` | 체크 원(26) + 제목/메타 + 오른쪽 보조 정보(시간, "할 때 됐어요", D-day). 스와이프로 미루기·건너뛰기 |
-| `CheckCircle` | 기본: `outline` 2px 테두리. 밀린 일: `danger` 테두리. 완료: `primary` 채움 + 흰 체크, 제목 취소선 + `textTertiary` |
-| `DdayBadge` | 26 원형, `lavenderSoft` 배경, `primary` 11/700 "D-3" |
+| `CheckCircle` | 기본: `outline` 2px 테두리. 밀린 일: `danger` 테두리. 완료: `primary` 채움 + 흰 체크, 제목 취소선 + `textTertiary`. 완료로 바뀔 때 `CompletionBurst` 재생 |
+| `CompletionBurst` | 완료 모션. 0ms 테두리 원 → 100ms 0.88배로 눌림 + 가벼운 햅틱 → 220ms `primary` 채움·체크 + 거품 6개(지름 7~11, `lavender`·`lavenderMid` 번갈아)가 반지름 약 30까지 퍼짐 → 480ms 거품이 흐려지며 사라지고 제목 취소선. **총 0.5초를 넘기지 않는다**(홈 체크마다 나옴). 기기 '동작 줄이기'가 켜져 있으면 거품 없이 채움만 |
+| `EmptyIllustration` | 빈 화면·모두 완료 일러스트. 높이 140~160, 라벤더 단계만 사용(블루 금지), 아래에 `section`/`bodyRegular` 안내 문구 |
+| `DdayBadge` | 26 원형, `lavenderSoft` 배경, `lavenderText` 11/700 "D-3" (누르는 것이 아니므로 블루를 쓰지 않는다) |
 | `SectionHeader` | `section` 제목 + 오른쪽 `caption` 개수/링크 |
 | `SettingRow` | 왼쪽 라벨, 오른쪽 값(`primary` 500) + ›. 행 사이 구분선 |
 | `ProgressSummary` | 8px 진행 바(`lavenderTrack` 트랙, `primary` 채움) + "5개 중 2개 완료" / "12일 연속 달성 중"(`lavenderText`) |
@@ -94,7 +114,8 @@ lib/features/gallery/  # 컴포넌트 갤러리 화면 (개발용)
 ```
 
 - `ColorScheme.fromSeed`로 자동 생성하지 말고, `primary`, `surface`, `onSurface` 등을 토큰 값으로 직접 넣는다.
-- 색을 위젯에 하드코딩하지 않는다. 필요하면 `ThemeExtension`으로 라벤더·danger 같은 커스텀 토큰을 노출한다.
+- 색을 위젯에 하드코딩하지 않는다. 필요하면 `ThemeExtension`으로 라벤더·danger 같은 커스텀 토큰을 노출한다. 지금은 `AppColors` 상수로 충분하며 `lavenderMid`도 여기에 둔다.
+- `CompletionBurst`는 `MediaQuery.disableAnimationsOf(context)`가 참이면 거품을 그리지 않는다. 햅틱은 `HapticFeedback.lightImpact()`.
 - 폰트는 Noto Sans KR 가변 폰트(`assets/fonts/NotoSansKR/NotoSansKR.ttf`)를 에셋으로 번들한다(오프라인·첫 실행 깜빡임 방지).
 - 가변 폰트는 `fontWeight`만으로 굵기가 바뀌지 않는다. `AppTypography`는 `fontVariations(wght)`를 함께 지정하고, 굵기를 바꿀 때는 `.weight()` 확장을 쓴다.
 - Material의 `FilterChip`·`Stepper`와 이름이 겹쳐서 우리 위젯은 `AppFilterChip`·`AppStepper`로 짓는다.
