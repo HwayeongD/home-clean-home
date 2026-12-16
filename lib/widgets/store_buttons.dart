@@ -15,21 +15,26 @@ enum Store {
 
 /// 판매처 3열 버튼 + 제휴 고지 문구. 소모품 루틴 상세에서만 쓴다.
 class StoreButtons extends StatelessWidget {
-  const StoreButtons({super.key, this.onTap});
+  const StoreButtons({super.key, this.onTap, this.showNotice = true});
 
   final ValueChanged<Store>? onTap;
+
+  /// 링크에 제휴 코드가 없으면 고지가 사실과 달라 끈다.
+  final bool showNotice;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // 공정위 지침: 경제적 대가 표시는 추천 내용과 가까운 첫 부분에, "받을 수 있다"가 아닌 확정 표현으로.
-        const Text(
-          '아래 판매처 링크는 제휴 링크예요. 구매하시면 제휴 활동의 일환으로 앱이 일정액의 수수료를 제공받아요.',
-          style: AppTypography.label,
-        ),
-        const SizedBox(height: AppSpacing.sm),
+        if (showNotice) ...[
+          // 공정위 지침: 경제적 대가 표시는 추천 내용과 가까운 첫 부분에, "받을 수 있다"가 아닌 확정 표현으로.
+          const Text(
+            '아래 판매처 링크는 제휴 링크예요. 구매하시면 제휴 활동의 일환으로 앱이 일정액의 수수료를 제공받아요.',
+            style: AppTypography.label,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
         Row(
           children: [
             for (final s in Store.values) ...[

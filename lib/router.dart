@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:homecleanhome/features/gallery/gallery_screen.dart';
 import 'package:homecleanhome/features/home/home_screen.dart';
 import 'package:homecleanhome/features/routine/routine_create_screen.dart';
+import 'package:homecleanhome/features/routine/routine_detail_screen.dart';
 import 'package:homecleanhome/widgets/app_tab_bar.dart';
 
 // 임시 화면: 탭마다 제목만 보인다. 실제 화면은 이후 이슈에서 교체한다.
@@ -43,6 +44,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/routines/new',
         builder: (_, _) => const RoutineCreateScreen(),
+      ),
+      GoRoute(
+        path: '/routines/:id',
+        builder: (_, state) =>
+            RoutineDetailScreen(routineId: state.pathParameters['id']!),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => Scaffold(

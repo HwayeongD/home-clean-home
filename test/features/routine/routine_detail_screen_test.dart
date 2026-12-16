@@ -1,0 +1,162 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:homecleanhome/app.dart';
+import 'package:homecleanhome/features/home/home_list.dart';
+import 'package:homecleanhome/features/home/home_providers.dart';
+import 'package:homecleanhome/features/routine/routine_detail_screen.dart';
+import 'package:homecleanhome/features/routine/schedule.dart';
+import 'package:homecleanhome/router.dart';
+import 'package:homecleanhome/widgets/store_buttons.dart';
+
+/// 2026-12-14 는 월요일.
+final today = DateTime(2026, 12, 14);
+
+/// 홈에서 [title]을 눌러 상세로 들어간다.
+Future<(ProviderContainer, List<Uri>)> pumpDetail(
+  WidgetTester tester,
+  String? title, {
+  Size size = const Size(390, 1600),
+  double textScale = 1,
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
+  addTearDown(tester.view.reset);
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  final opened = <Uri>[];
+  final container = ProviderContainer(
+    overrides: [
+      todayProvider.overrideWithValue(today),
+      openUrlProvider.overrideWithValue((url) async {
+        opened.add(url);
+        return true;
+      }),
+    ],
+  );
+  addTearDown(container.dispose);
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: const App(),
+    ),
+  );
+  await tester.pumpAndSettle();
+  if (title != null) await tap(tester, title);
+  return (container, opened);
+}
+
+Future<void> tap(WidgetTester tester, String text) async {
+  await tester.tap(find.text(text).first);
+  await tester.pumpAndSettle();
+}
+
+RoutineDetail detail(ProviderContainer c, String id) =>
+    c.read(routineDetailProvider(id))!;
+
+void main() {
+  testWidgets('위 영역과 기록이 보이고 뒤로 가면 홈', (tester) async {
+    await pumpDetail(tester, '욕실 배수구 청소');
+
+    expect(find.text('욕실 · 2주마다'), findsOneWidget);
+    expect(find.text('다음 예정일: 12월 14일'), findsOneWidget);
+    expect(find.text('평균 28일마다'), findsOneWidget);
+    expect(find.text('11월 30일'), findsOneWidget);
+    expect(find.text('건너뜀'), findsOneWidget);
+    expect(find.text('바로 구매'), findsNothing);
+
+    await tester.tap(find.byTooltip('뒤로'));
+    await tester.pumpAndSettle();
+    expect(find.text('오늘 할 일 3개 남았어요'), findsOneWidget);
+  });
+
+  testWidgets('완료하면 오늘 완료로 바뀌고 다른 액션은 잠긴다. 다시 누르면 취소', (tester) async {
+    final (c, _) = await pumpDetail(tester, '냉장고 정리');
+
+    await tap(tester, '완료');
+    expect(find.text('오늘 완료했어요'), findsOneWidget);
+    final done = c.read(homeTasksProvider);
+    for (final label in ['지난 날짜로 완료', '하루 미루기', '건너뛰기']) {
+      await tap(tester, label);
+    }
+    expect(c.read(homeTasksProvider), same(done));
+
+    await tap(tester, '오늘 완료했어요');
+    expect(detail(c, 'fridge').doneToday, isNull);
+    expect(find.text('다음 예정일: 12월 12일 · 2일 지났어요'), findsOneWidget);
+  });
+
+  testWidgets('완료·미루기·건너뛰기는 되돌릴 수 있다', (tester) async {
+    final (c, _) = await pumpDetail(tester, '냉장고 정리');
+
+    for (final label in ['완료', '내일로 미루기', '건너뛰기']) {
+      await tap(tester, label);
+      await tap(tester, '되돌리기');
+      final d = detail(c, 'fridge');
+      expect(
+        (d.openTask.dueDate, d.history.length),
+        (DateTime(2026, 12, 12), 2),
+      );
+    }
+  });
+
+  testWidgets('지난 날짜로 완료: 휠에서 고른 날짜(기본 어제)로 기록한다', (tester) async {
+    final (c, _) = await pumpDetail(tester, '냉장고 정리');
+
+    await tap(tester, '지난 날짜로 완료');
+    await tester.tap(find.text('완료').last); // 시트의 완료
+    await tester.pumpAndSettle();
+
+    expect(detail(c, 'fridge').history.first.doneOn, DateTime(2026, 12, 13));
+    expect(find.text('12월 13일에 완료했어요'), findsOneWidget);
+  });
+
+  testWidgets('제품 보기 → 상세 → 바로 구매: 링크가 없으면 판매처를 골라 이름 검색', (tester) async {
+    final (_, opened) = await pumpDetail(tester, '제품 보기');
+
+    expect(find.text('두 번 이상 완료하면 평균을 알려드려요'), findsOneWidget);
+    expect(find.text('아직 기록이 없어요'), findsOneWidget);
+    await tap(tester, '바로 구매');
+    expect(find.textContaining('제휴'), findsNothing);
+    await tap(tester, '네이버');
+
+    expect(opened, [storeSearchUrl(Store.naver, '정수기 필터 교체')]);
+  });
+
+  testWidgets('등록한 구매 링크가 있으면 바로 연다', (tester) async {
+    final (c, opened) = await pumpDetail(tester, null);
+    c
+        .read(homeTasksProvider.notifier)
+        .addRoutine(
+          Routine(
+            id: 'x',
+            title: '샤워기 필터',
+            space: '욕실',
+            category: RoutineCategory.supply,
+            ruleType: RuleType.everyNMonths,
+            startDate: today,
+            notifyTime: const Duration(hours: 9),
+            purchaseUrl: 'https://example.com/filter',
+          ),
+        );
+    c.read(routerProvider).push('/routines/x');
+    await tester.pumpAndSettle();
+
+    await tap(tester, '바로 구매');
+    expect(opened, [Uri.parse('https://example.com/filter')]);
+  });
+
+  testWidgets('390x844, 글자 200%에서도 넘치지 않는다', (tester) async {
+    final (c, _) = await pumpDetail(
+      tester,
+      null,
+      size: const Size(390, 844),
+      textScale: 2,
+    );
+    c.read(routerProvider).push('/routines/purifier');
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+  });
+}

@@ -124,16 +124,6 @@ void main() {
     expect(container.read(homeTasksProvider), same(before));
   });
 
-  testWidgets('없는 화면(행, 제품 보기)은 준비 중', (tester) async {
-    await pumpHome(tester);
-
-    for (final target in [find.text('냉장고 정리'), find.text('제품 보기')]) {
-      await tester.tap(target);
-      await tester.pumpAndSettle();
-      expect(find.text('준비 중이에요'), findsOneWidget);
-    }
-  });
-
   testWidgets('공간 칩은 목록만 거른다. 보여줄 것이 없으면 안내 문구', (tester) async {
     final container = await pumpHome(tester);
 
