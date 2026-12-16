@@ -8,6 +8,7 @@ import 'package:homecleanhome/widgets/app_stepper.dart';
 import 'package:homecleanhome/widgets/app_tab_bar.dart';
 import 'package:homecleanhome/widgets/check_circle.dart';
 import 'package:homecleanhome/widgets/dday_badge.dart';
+import 'package:homecleanhome/widgets/empty_illustration.dart';
 import 'package:homecleanhome/widgets/fab.dart';
 import 'package:homecleanhome/widgets/option_sheet.dart';
 import 'package:homecleanhome/widgets/outline_pill_button.dart';
@@ -218,6 +219,14 @@ class _GalleryScreenState extends State<GalleryScreen> {
               alignment: Alignment.centerLeft,
               child: Fab(onPressed: _noop, label: '글쓰기'),
             ),
+          ),
+          const _Band(),
+          const SectionHeader('빈 화면 일러스트'),
+          const EmptyIllustration(IllustrationKind.allDone, message: '푹 쉬세요.'),
+          const EmptyIllustration(
+            IllustrationKind.noRoutine,
+            title: '집에 맞는 루틴부터 채워 볼까요?',
+            message: '+ 버튼으로 루틴을 추가해 보세요.',
           ),
           const _Band(),
           const SectionHeader('판매처'),

@@ -8,6 +8,7 @@ import 'package:homecleanhome/features/home/home_task_row.dart';
 import 'package:homecleanhome/theme/app_spacing.dart';
 import 'package:homecleanhome/theme/app_typography.dart';
 import 'package:homecleanhome/widgets/app_filter_chip.dart';
+import 'package:homecleanhome/widgets/empty_illustration.dart';
 import 'package:homecleanhome/widgets/fab.dart';
 import 'package:homecleanhome/widgets/progress_summary.dart';
 import 'package:homecleanhome/widgets/screen_scaffold.dart';
@@ -41,11 +42,23 @@ class _HomeView extends ConsumerWidget {
     final list = ref.watch(homeListProvider);
     final isEmpty =
         list.overdue.isEmpty && list.today.isEmpty && list.upcoming.isEmpty;
+    final noRoutine = ref.watch(homeTasksProvider.select((t) => t.isEmpty));
+    final allDone = list.totalCount > 0 && list.remainingCount == 0;
 
     return ScreenScaffold(
       fab: Fab(onPressed: () => _addRoutine(context)),
       header: const _Header(),
-      body: isEmpty
+      body: noRoutine
+          ? const Center(
+              child: SingleChildScrollView(
+                child: EmptyIllustration(
+                  IllustrationKind.noRoutine,
+                  title: '집에 맞는 루틴부터 채워 볼까요?',
+                  message: '+ 버튼으로 루틴을 추가해 보세요.',
+                ),
+              ),
+            )
+          : isEmpty && !allDone
           ? const Center(
               child: Text('지금은 할 일이 없어요', style: AppTypography.bodyRegular),
             )
@@ -53,6 +66,11 @@ class _HomeView extends ConsumerWidget {
               // 마지막 행이 추가 버튼에 가리지 않게.
               padding: const EdgeInsets.only(bottom: AppSpacing.fab * 2),
               children: [
+                if (allDone)
+                  const EmptyIllustration(
+                    IllustrationKind.allDone,
+                    message: '푹 쉬세요.',
+                  ),
                 for (final (title, tasks) in [
                   ('할 때 된 일', list.overdue),
                   ('오늘', list.today),

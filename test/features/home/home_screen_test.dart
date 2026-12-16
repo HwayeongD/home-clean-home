@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:homecleanhome/widgets/completion_burst.dart';
+import 'package:homecleanhome/widgets/empty_illustration.dart';
+
 import 'package:homecleanhome/features/home/home_list.dart';
 import 'package:homecleanhome/features/home/home_providers.dart';
 import 'package:homecleanhome/features/home/home_screen.dart';
@@ -82,6 +85,15 @@ void main() {
       await tester.pump();
     }
     expect(find.text('오늘 할 일을 다 했어요'), findsOneWidget);
+    expect(find.byType(EmptyIllustration), findsOneWidget);
+    // 일러스트가 끼어들어도 마지막으로 체크한 행의 완료 모션은 이어진다.
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is CustomPaint && w.painter is BubblePainter,
+      ),
+      findsWidgets,
+    );
   });
 
   testWidgets('왼쪽으로 밀면 미루기, 되돌리기', (tester) async {
@@ -137,6 +149,7 @@ void main() {
     container.read(homeTasksProvider.notifier).skip('drain#3');
     await tester.pumpAndSettle();
     expect(find.text('지금은 할 일이 없어요'), findsOneWidget);
+    expect(find.byType(EmptyIllustration), findsNothing);
   });
 
   testWidgets('처음부터 할 일이 없으면 진행 바를 숨긴다', (tester) async {
@@ -262,5 +275,21 @@ void main() {
     expect(find.text('알림 off'), findsOneWidget);
     expect(find.text('오전 7:10'), findsOneWidget);
     expect(find.text('오전 7:20'), findsNothing);
+  });
+
+  testWidgets('루틴이 하나도 없으면 일러스트, 낮은 화면·큰 글자에서도 넘치지 않는다', (tester) async {
+    final container = await pumpHome(tester);
+    container.read(homeTasksProvider.notifier).replaceAll(const [
+      '거실',
+    ], const []);
+    tester.view.physicalSize = const Size(640, 360);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(EmptyIllustration), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }
