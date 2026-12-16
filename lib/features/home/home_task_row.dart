@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:homecleanhome/features/home/home_list.dart';
 import 'package:homecleanhome/features/home/home_providers.dart';
@@ -8,13 +9,6 @@ import 'package:homecleanhome/widgets/check_circle.dart';
 import 'package:homecleanhome/widgets/dday_badge.dart';
 import 'package:homecleanhome/widgets/outline_pill_button.dart';
 import 'package:homecleanhome/widgets/routine_row.dart';
-
-/// 상세·등록 화면이 생기기 전까지의 안내.
-void showComingSoon(BuildContext context) {
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(const SnackBar(content: Text('준비 중이에요')));
-}
 
 /// 홈 목록의 한 줄. 다가오는 일은 보기만, 끝낸 일은 밀 수 없다.
 class HomeTaskRow extends ConsumerWidget {
@@ -26,8 +20,13 @@ class HomeTaskRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final today = ref.watch(todayProvider);
     final routine = task.routine;
-    final meta = '${routine.space} · ${_ruleLabel(routine)}';
+    final meta = '${routine.space} · ${ruleLabel(routine)}';
     final tasks = ref.read(homeTasksProvider.notifier);
+    void openDetail() {
+      // 홈의 '되돌리기'가 상세를 다녀온 뒤까지 남지 않게.
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      context.push('/routines/${routine.id}');
+    }
 
     if (task.dueDate.isAfter(today)) {
       return RoutineRow(
@@ -35,12 +34,9 @@ class HomeTaskRow extends ConsumerWidget {
         meta: meta,
         leading: DdayBadge('D-${overdueDays(today, task.dueDate)}'),
         trailing: routine.category == RoutineCategory.supply
-            ? OutlinePillButton(
-                label: '제품 보기',
-                onPressed: () => showComingSoon(context),
-              )
+            ? OutlinePillButton(label: '제품 보기', onPressed: openDetail)
             : null,
-        onTap: () => showComingSoon(context),
+        onTap: openDetail,
       );
     }
 
@@ -79,14 +75,14 @@ class HomeTaskRow extends ConsumerWidget {
           ? timeLabel(routine.notifyTime)
           : null,
       onCheck: () => tasks.toggleDone(task.id),
-      onTap: () => showComingSoon(context),
+      onTap: openDetail,
       onPostpone: isDone ? null : () => swipe(tasks.postpone, '내일로 미뤘어요'),
       onSkip: isDone ? null : () => swipe(tasks.skip, '건너뛰었어요'),
     );
   }
 }
 
-String _ruleLabel(Routine routine) => switch (routine.ruleType) {
+String ruleLabel(Routine routine) => switch (routine.ruleType) {
   RuleType.daily => '매일',
   RuleType.weekly => '매주',
   RuleType.everyNDays => '${routine.ruleInterval}일마다',

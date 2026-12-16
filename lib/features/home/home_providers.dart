@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:homecleanhome/features/home/dummy_data.dart';
@@ -79,7 +80,7 @@ class HomeTasks extends Notifier<List<RoutineTask>> {
               )
             : t,
     ];
-    return () => _restore(task);
+    return _undo(task);
   }
 
   /// 이번 회차 건너뛰기. 돌려주는 함수를 부르면 되돌린다. 열린 태스크가 아니면 아무것도 안 한다.
@@ -88,7 +89,7 @@ class HomeTasks extends Notifier<List<RoutineTask>> {
     if (task.status != TaskStatus.pending) return () {};
     // 오늘이 아니라 건너뛴 회차의 예정일 기준 (docs/06 7절).
     _close(task.copyWith(status: TaskStatus.skipped), done: task.scheduledDate);
-    return () => _restore(task);
+    return _undo(task);
   }
 
   /// 새 루틴과 첫 태스크(예정일 = 시작일)를 넣는다. [routine]의 id는 목록에 없는 값이어야 한다.
@@ -126,7 +127,7 @@ class HomeTasks extends Notifier<List<RoutineTask>> {
       task.copyWith(status: TaskStatus.done, doneOn: day),
       done: day,
     );
-    return () => _restore(task);
+    return _undo(task);
   }
 
   /// 루틴 수정. 과거 기록은 두고, 주기·시작일이 바뀐 때만 열린 태스크를 다시 계산한다(docs/06 6절).
@@ -203,11 +204,22 @@ class HomeTasks extends Notifier<List<RoutineTask>> {
     ];
   }
 
+  /// '되돌리기'. 그 뒤에 같은 루틴이 또 바뀌었으면 아무것도 안 한다(나중 기록이 지워짐).
+  void Function() _undo(RoutineTask before) {
+    List<RoutineTask> own() => [
+      for (final t in state)
+        if (t.routine.id == before.routine.id) t,
+    ];
+    final after = own();
+    return () {
+      if (listEquals(own(), after)) _restore(before);
+    };
+  }
+
   /// [task]를 되살리고, 그 뒤에 생긴 같은 루틴의 태스크는 버린다(열린 태스크는 항상 1개).
   void _restore(RoutineTask task) {
     final index = state.indexWhere((t) => t.id == task.id);
-    // 그 사이 지웠거나 수정한 루틴이면 되돌리지 않는다(옛 내용이 되살아남).
-    if (index < 0 || !identical(state[index].routine, task.routine)) return;
+    if (index < 0) return;
     state = [
       for (var i = 0; i < state.length; i++)
         if (i == index)
