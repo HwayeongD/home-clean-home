@@ -211,4 +211,16 @@ void main() {
     expect(find.byTooltip('뒤로').hitTestable(), findsOneWidget);
     expect(find.text('기본 루틴을 골라 주세요').hitTestable(), findsOneWidget);
   });
+
+  testWidgets('안드로이드 뒤로 버튼은 앱을 닫지 않고 이전 단계로', (tester) async {
+    await pump(tester);
+    await passIntro(tester);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('밀려도'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('한 목록에서'), findsOneWidget);
+  });
 }
