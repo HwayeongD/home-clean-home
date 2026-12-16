@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:homecleanhome/features/home/home_providers.dart';
+import 'package:homecleanhome/features/home/home_task_row.dart';
 import 'package:homecleanhome/features/onboarding/presets.dart';
-import 'package:homecleanhome/features/routine/schedule.dart';
 import 'package:homecleanhome/theme/app_colors.dart';
 import 'package:homecleanhome/theme/app_spacing.dart';
 import 'package:homecleanhome/theme/app_typography.dart';
@@ -161,6 +161,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         if (!didPop) _back();
       },
       child: ScreenScaffold(
+        // 단계마다 새로 만들어 앞 단계의 스크롤 위치(제목이 밀려난 상태)가 남지 않게 한다.
+        key: ValueKey(_step),
         header: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -200,9 +202,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             ),
           ),
         ),
-        // 단계마다 key를 달리해 스크롤 위치가 섞이지 않게 한다.
         body: Material(
-          key: ValueKey(_step),
           type: MaterialType.transparency,
           child: switch (_step) {
             0 => _introPages(),
@@ -324,7 +324,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             for (final p in shown.where((p) => p.space == space))
               SwitchListTile(
                 title: Text(p.title, style: AppTypography.body),
-                subtitle: Text(_periodLabel(p), style: AppTypography.caption),
+                subtitle: Text(
+                  ruleLabel(presetRoutines([p], DateTime(0)).single),
+                  style: AppTypography.caption,
+                ),
                 value: _isOn(p),
                 shape: _divider,
                 contentPadding: _rowPadding,
@@ -338,7 +341,3 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
 const _rowPadding = EdgeInsets.symmetric(horizontal: AppSpacing.screenPadding);
 const _divider = Border(bottom: BorderSide(color: AppColors.surfaceMuted));
-
-String _periodLabel(Preset p) => p.ruleType == RuleType.everyNMonths
-    ? '${p.interval}개월마다'
-    : '${p.interval}주마다';

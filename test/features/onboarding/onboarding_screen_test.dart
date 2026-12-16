@@ -195,4 +195,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('낮은 화면에서 내려간 뒤 넘어가도 제목과 뒤로가 보인다', (tester) async {
+    await pump(tester, size: const Size(360, 640), textScale: 1.3);
+    await passIntro(tester);
+    await tap(tester, '원룸');
+    await tap(tester, '다음');
+    await tester.drag(
+      find.byType(CheckboxListTile).first,
+      const Offset(0, -600),
+    );
+    await tester.pumpAndSettle();
+    await tap(tester, '다음');
+
+    expect(find.byTooltip('뒤로').hitTestable(), findsOneWidget);
+    expect(find.text('기본 루틴을 골라 주세요').hitTestable(), findsOneWidget);
+  });
 }
