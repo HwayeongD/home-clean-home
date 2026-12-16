@@ -297,7 +297,8 @@ class _Header extends ConsumerWidget {
         ),
       );
       if (ok != true || !context.mounted) return;
-      context.go('/home');
+      // 들어온 화면(홈 또는 루틴 목록)으로.
+      context.canPop() ? context.pop() : context.go('/home');
       tasks.deleteRoutine(routine.id);
     }
 
