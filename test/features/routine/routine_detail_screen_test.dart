@@ -18,6 +18,7 @@ Future<(ProviderContainer, List<Uri>)> pumpDetail(
   WidgetTester tester,
   String? title, {
   bool opens = true,
+  bool throws = false,
   Size size = const Size(390, 1600),
   double textScale = 1,
 }) async {
@@ -32,6 +33,7 @@ Future<(ProviderContainer, List<Uri>)> pumpDetail(
       todayProvider.overrideWithValue(today),
       openUrlProvider.overrideWithValue((url) async {
         opened.add(url);
+        if (throws) throw Exception('no app');
         return opens;
       }),
     ],
@@ -139,6 +141,16 @@ void main() {
     await tap(tester, '바로 구매');
     await tap(tester, '쿠팡');
 
+    expect(find.text('링크를 열 수 없어요'), findsOneWidget);
+  });
+
+  testWidgets('링크 열기가 오류를 내도 알려준다', (tester) async {
+    await pumpDetail(tester, '제품 보기', throws: true);
+
+    await tap(tester, '바로 구매');
+    await tap(tester, '쿠팡');
+
+    expect(tester.takeException(), isNull);
     expect(find.text('링크를 열 수 없어요'), findsOneWidget);
   });
 
