@@ -97,10 +97,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   void _selectHouse(HouseType type) {
     if (type == _house) return;
-    // 집 형태를 바꾸면 체크만 기본값으로. 직접 추가한 공간은 체크를 유지한다.
+    // 집 형태를 바꾸면 체크만 기본값으로. 직접 추가한 공간은 체크 상태를 유지한다.
     setState(() {
       _house = type;
-      _checked = {...defaultSpaces(type), ..._custom};
+      _checked = {...defaultSpaces(type), ..._custom.where(_checked.contains)};
     });
   }
 
@@ -109,6 +109,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final name = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
+        // 키보드가 뜬 낮은 화면에서 넘치지 않게.
+        scrollable: true,
         title: const Text('공간 직접 추가'),
         content: TextField(
           autofocus: true,

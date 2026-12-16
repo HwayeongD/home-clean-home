@@ -129,6 +129,15 @@ void main() {
     await tap(tester, '다음');
     expect(on(tester, '냉장고 정리'), isFalse);
 
+    // 끈 직접 추가 공간은 집 형태를 바꿔도 다시 켜지지 않는다.
+    await back(tester);
+    await tap(tester, '서재');
+    await back(tester);
+    await tap(tester, '3룸 이상');
+    await tap(tester, '다음');
+    expect(checked(tester, '서재'), isFalse);
+    await tap(tester, '다음');
+
     // 집 형태 → 소개 마지막 장
     await back(tester);
     await back(tester);
@@ -167,6 +176,23 @@ void main() {
     await tap(tester, '원룸');
     await tap(tester, '다음');
     await tap(tester, '다음');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('키보드가 뜬 낮은 화면에서도 공간 추가 창이 넘치지 않는다', (tester) async {
+    await pump(tester, size: const Size(640, 360), textScale: 1.3);
+    await passIntro(tester);
+    await tap(tester, '원룸');
+    await tap(tester, '다음');
+    await tester.scrollUntilVisible(
+      find.text('직접 추가'),
+      100,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
+    await tap(tester, '직접 추가');
+    tester.view.viewInsets = const FakeViewPadding(bottom: 200);
+    await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
 }
